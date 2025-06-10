@@ -1,0 +1,176 @@
+[
+    {
+        "category": "Account Management",
+        "items": [
+            {
+                "question": "How do I create an account?",
+                "answer": "You can sign up using your Google, Facebook, Apple account, or mobile number with a selfie verification."
+            },
+            {
+                "question": "Why is a selfie required for account verification?",
+                "answer": "A selfie helps ensure secure and verified customer identification, providing an additional layer of protection for your account."
+            },
+            {
+                "question": "Can I stay logged in?",
+                "answer": "Yes, your account remains logged in unless you manually log out."
+            },
+            {
+                "question": "How do I reset my password?",
+                "answer": "If you signed up using an email, use the “Forgot Password” option. For mobile number sign-ups, you will receive an OTP to reset your password."
+            }
+        ]
+    },
+    {
+        "category": "Payments",
+        "items": [
+            {
+                "question": "What are the payment options?",
+                "answer": "You can pay via Cash on Delivery, Nom Nom Coins, or online payment options through Apple Pay or Google Pay. Inside Apple Pay and Google Pay, you can use GCash, PayMaya, PayPal, or credit/debit cards for seamless transactions."
+            },
+            {
+                "question": "Can I split payment methods?",
+                "answer": "Yes, you can combine payment options like Nom Nom Coins with other methods (e.g., COD, GCash)."
+            },
+            {
+                "question": "What are Nom Nom Coins, and how can I use them?",
+                "answer": "Nom Nom Coins are rewards earned through orders and feedback. You can use them to reduce your total order amount at checkout."
+            },
+            {
+                "question": "Are there any additional fees for online payments?",
+                "answer": "Any additional fees for online payments will be determined and displayed by the third-party payment gateway, such as Apple Pay or Google Pay. These fees will not be displayed within the app itself."
+            }
+        ]
+    },
+    {
+        "category": "Order Placement",
+        "items": [
+            {
+                "question": "How do I place an order?",
+                "answer": "Select a store or restaurant, choose items, add them to the bag, and proceed to checkout by selecting your delivery address and payment option."
+            },
+            {
+                "question": "Can I order from multiple stores in a single transaction?",
+                "answer": "No, customers can only order from one store per transaction. To order from another store, you will need to place a separate order."
+            },
+            {
+                "question": "What is the 'Order for Someone' feature?",
+                "answer": "This feature allows you to send orders to another person by entering their name, address, and contact details. Only online payments are accepted for this feature."
+            },
+            {
+                "question": "Can I schedule a delivery for later?",
+                "answer": "Yes, use the pre-order option to set a specific delivery date and time for items available for pre-order."
+            }
+        ]
+    },
+    {
+        "category": "Order Tracking",
+        "items": [
+            {
+                "question": "How do I track my order?",
+                "answer": "Track your order’s status and the rider’s location in real time on the Order Status screen."
+            },
+            {
+                "question": "What does 'Ready for Pick-Up' mean?",
+                "answer": "It means the merchant has prepared your order and it’s ready for the rider or you (if it's a pick-up order)."
+            },
+            {
+                "question": "Can I contact the rider or merchant?",
+                "answer": "Yes, you can use the Chat button to communicate with the rider once the order is assigned."
+            }
+        ]
+    },
+    {
+        "category": "Order Modifications and Cancellations",
+        "items": [
+            {
+                "question": "Can I modify my order after placing it?",
+                "answer": "No, modifications are not allowed after placing an order. You can cancel and place a new order instead."
+            },
+            {
+                "question": "Can I cancel my order?",
+                "answer": "Yes, orders can be canceled before the merchant accepts them. You must select a reason for cancellation."
+            },
+            {
+                "question": "What happens if an item in my order is unavailable?",
+                "answer": "If a store marks an item as unavailable, your order will be canceled, and its status will change to 'Cancelled Order' by Store, with the reason noted as 'One item(s) not available.' The available items will remain in your bag, allowing you to add more items from the same store and proceed with a new order."
+            },
+            {
+                "question": "What happens if my order is canceled by the merchant?",
+                "answer": "You will receive a notification, and the app will suggest alternative stores for you to order from."
+            }
+        ]
+    },
+    {
+        "category": "Delivery",
+        "items": [
+            {
+                "question": "How are delivery fees calculated?",
+                "answer": "Delivery fees are determined by a base fare plus a rate per kilometer from the store to your delivery address."
+            },
+            {
+                "question": "What if my delivery is delayed?",
+                "answer": "If delays occur, you can view real-time updates or contact the rider via the app."
+            },
+            {
+                "question": "Can I choose the delivery time?",
+                "answer": "For pre-orders, you can set a preferred delivery time. For regular orders, delivery depends on the store’s preparation time and the rider’s availability."
+            }
+        ]
+    },
+    {
+        "category": "Feedback and Rewards",
+        "items": [
+            {
+                "question": "How do I provide feedback?",
+                "answer": "After delivery, rate the app, store, and rider separately. Earn Nom Nom Coins for submitting ratings and feedback."
+            },
+            {
+                "question": "Can I upload photos in feedback?",
+                "answer": "Yes, you can upload photos to support your feedback."
+            },
+            {
+                "question": "How do I earn Nom Nom Coins?",
+                "answer": "You earn coins for every completed order and every feedback submitted."
+            }
+        ]
+    },
+    {
+        "category": "Order History",
+        "items": [
+            {
+                "question": "Can I view my past orders?",
+                "answer": "Yes, the History tab shows completed, canceled, and declined orders. You can also reorder from here."
+            },
+            {
+                "question": "Can I reorder items from my history?",
+                "answer": "Yes, use the reorder button for any past order listed in your history."
+            }
+        ]
+    },
+    {
+        "category": "Other Features",
+        "items": [
+            {
+                "question": "What is the pre-order option?",
+                "answer": "The pre-order option allows you to order items in advance by selecting a delivery date and time."
+            },
+            {
+                "question": "What are the suggested feedback options?",
+                "answer": "For stores: excellent food quality, well-packed, incorrect/incomplete order, or delayed preparation. For riders: fast delivery, polite, clean, late delivery, or incorrect change."
+            }
+        ]
+    },
+    {
+        "category": "Support",
+        "items": [
+            {
+                "question": "How do I contact customer support?",
+                "answer": "Use the 'Contact Support' button in the app or message through Nom Nom Facebook Page https://www.facebook.com/nomnomfooddeliveryapp."
+            },
+            {
+                "question": "What if the app isn’t working?",
+                "answer": "Ensure your app is updated to the latest version. If issues persist, contact customer support."
+            }
+        ]
+    }
+]

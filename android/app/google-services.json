@@ -1,0 +1,193 @@
+{
+  "project_info": {
+    "project_number": "660278184036",
+    "project_id": "nomnomdelivery-5cbaa",
+    "storage_bucket": "nomnomdelivery-5cbaa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:660278184036:android:8557bab401b4d3bd81f771",
+        "android_client_info": {
+          "package_name": "com.nomnom.nomnom_rider_portal"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "660278184036-5dgoji6eb7pd49t4qcq4la5m75m422kt.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nomnom.nomnom_rider_portal",
+            "certificate_hash": "26e818ce056c98bc24e4da84e35f6626af38e472"
+          }
+        },
+        {
+          "client_id": "660278184036-l31vlcn2n2i24r4j9gurs4fkq2jc8536.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nomnom.nomnom_rider_portal",
+            "certificate_hash": "fa9a7ff14488d065df7d4640969cc9424d6879cb"
+          }
+        },
+        {
+          "client_id": "660278184036-tkiqo7ti03bh6g2tj16e7ns144esrr2o.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nomnom.nomnom_rider_portal",
+            "certificate_hash": "71cd15edcc51867cc1729936010b09ab75e9934a"
+          }
+        },
+        {
+          "client_id": "660278184036-vqdfkma1n6vje0vjlntfbq880ruf7tsd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBh4yXC6JDjJyqc6u74KjSAVIACDC1Io0g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "660278184036-ofujfcejf2uv9p6bmqmq1r695fg25q3e.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "660278184036-2i9tms4f3gldqsrdhsp6tvju4tim4624.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.nomnomapp.nomnom",
+                "app_store_id": "6739423049"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:660278184036:android:00509e40dd83d89181f771",
+        "android_client_info": {
+          "package_name": "com.nomnomapp.nomnom"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "660278184036-2do0499mk470geh5d50ld3ecf7cnerka.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nomnomapp.nomnom",
+            "certificate_hash": "06356a229dbe9d64cf94deebc4fdfafe67713dab"
+          }
+        },
+        {
+          "client_id": "660278184036-36a7scl9car4ahkgki4q9jgi29kf6u15.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nomnomapp.nomnom",
+            "certificate_hash": "a3156e17de82f40f7257468126429622a8524371"
+          }
+        },
+        {
+          "client_id": "660278184036-sjm0gqpathto85o0rf8lt6m6bs0sqbi8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nomnomapp.nomnom",
+            "certificate_hash": "26e818ce056c98bc24e4da84e35f6626af38e472"
+          }
+        },
+        {
+          "client_id": "660278184036-vqdfkma1n6vje0vjlntfbq880ruf7tsd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBh4yXC6JDjJyqc6u74KjSAVIACDC1Io0g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "660278184036-ofujfcejf2uv9p6bmqmq1r695fg25q3e.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "660278184036-2i9tms4f3gldqsrdhsp6tvju4tim4624.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.nomnomapp.nomnom",
+                "app_store_id": "6739423049"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:660278184036:android:cb59abd395a1576581f771",
+        "android_client_info": {
+          "package_name": "com.nomnomapp.nomnom_merchant_portal"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "660278184036-b96o9bo11to64md6ubsjb55oumishk4e.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nomnomapp.nomnom_merchant_portal",
+            "certificate_hash": "42ab36449b38fe6c55f33fec808ef85f94a6b953"
+          }
+        },
+        {
+          "client_id": "660278184036-pb0skh8hvnvqc9hqaupg84mrokung7kv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nomnomapp.nomnom_merchant_portal",
+            "certificate_hash": "26e818ce056c98bc24e4da84e35f6626af38e472"
+          }
+        },
+        {
+          "client_id": "660278184036-t8n60bdmmm1peo2dbiaik6imi3695si4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nomnomapp.nomnom_merchant_portal",
+            "certificate_hash": "ccd991450b9746877457d0e0c5aaf9daba3c2362"
+          }
+        },
+        {
+          "client_id": "660278184036-vqdfkma1n6vje0vjlntfbq880ruf7tsd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBh4yXC6JDjJyqc6u74KjSAVIACDC1Io0g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "660278184036-ofujfcejf2uv9p6bmqmq1r695fg25q3e.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "660278184036-2i9tms4f3gldqsrdhsp6tvju4tim4624.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.nomnomapp.nomnom",
+                "app_store_id": "6739423049"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
