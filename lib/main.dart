@@ -11,6 +11,7 @@ import 'package:nomnom/app/widgets/restart_widget.dart';
 import 'package:nomnom/firebase_options.dart';
 import 'package:nomnom/nomnom_app.dart';
 import 'package:nomnom/services/data_cacher.dart';
+import 'package:upgrader/upgrader.dart';
 
 final GlobalKey<RestartWidgetState> restartKey =
     GlobalKey<RestartWidgetState>();
@@ -18,9 +19,8 @@ void main() async {
   final DataCacher cacher = DataCacher.instance;
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Upgrader().initialize();
   await FirebaseAppCheck.instance.activate(
     androidProvider: AndroidProvider.playIntegrity,
     appleProvider: AppleProvider.deviceCheck,
@@ -33,9 +33,7 @@ void main() async {
   runApp(
     RestartWidget(
       key: restartKey,
-      child: ProviderScope(
-        child: InAppNotification(child: NomnomApp()),
-      ),
+      child: ProviderScope(child: InAppNotification(child: NomnomApp())),
     ),
   );
 }

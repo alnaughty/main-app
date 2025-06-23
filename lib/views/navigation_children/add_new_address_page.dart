@@ -16,6 +16,7 @@ import 'package:nomnom/providers/current_user_provider.dart';
 import 'package:nomnom/providers/user_providers.dart';
 import 'package:nomnom/providers/whitelist_provider.dart';
 import 'package:nomnom/services/api/auth.dart';
+import 'package:nomnom/services/api/location.dart';
 import 'package:nomnom/services/app_service/location_permission.dart';
 import 'package:nomnom/services/app_service/map_services.dart';
 import 'package:nomnom/services/firebase/firebase_firestore_support.dart';
@@ -46,6 +47,7 @@ class _AddNewAddressPageState extends ConsumerState<AddNewAddressPage>
   final GlobalKey<FormState> _kForm = GlobalKey<FormState>();
   final NomnomLocationPermission _perm = NomnomLocationPermission.instance;
   final AuthApi _api = AuthApi();
+  final LocationApi _lApi = LocationApi();
 
   late GeoPoint? coordinates = widget.toUpdate?.coordinates;
   // late final TextEditingController _pinned = TextEditingController()..text = widget.toUpdate?.;
@@ -105,6 +107,17 @@ class _AddNewAddressPageState extends ConsumerState<AddNewAddressPage>
       isLoading = true;
     });
 
+    final f = await _lApi.getCityByName(nAddress.city);
+    if (f == null) {
+      setState(() {
+        isLoading = false;
+      });
+      Fluttertoast.showToast(
+        msg: "Failed to save/update address, please try again.",
+        gravity: ToastGravity.CENTER,
+      );
+      return;
+    }
     UserAddress? newAddress;
     // return;
     if (widget.toUpdate == null) {
@@ -138,16 +151,24 @@ class _AddNewAddressPageState extends ConsumerState<AddNewAddressPage>
             ref
                 .read(defaultAddressIdProvider.notifier)
                 .update((r) => newAddress!.id);
-            _firebase.listenToActiveRiders(cityName: newAddress.city).listen((
-              ondata,
-            ) {
+            await _firebase.getActiveRiders(cityID: f.id).then((onValue) {
               ref
                   .read(currentLocationProvider.notifier)
                   .update((state) => newAddress);
               ref
                   .read(currentActiveRidersStateProvider.notifier)
-                  .update((r) => ondata);
+                  .update((r) => onValue);
             });
+            // _firebase.listenToActiveRiders(cityName: newAddress.city).listen((
+            //   ondata,
+            // ) {
+            // ref
+            //     .read(currentLocationProvider.notifier)
+            //     .update((state) => newAddress);
+            // ref
+            //     .read(currentActiveRidersStateProvider.notifier)
+            //     .update((r) => ondata);
+            // });
             ref
                 .read(currentUserProvider.notifier)
                 .updateDefaultAddress(newAddress.id);
@@ -189,15 +210,13 @@ class _AddNewAddressPageState extends ConsumerState<AddNewAddressPage>
           ref
               .read(defaultAddressIdProvider.notifier)
               .update((r) => newAddress!.id);
-          _firebase.listenToActiveRiders(cityName: newAddress.city).listen((
-            ondata,
-          ) {
+          await _firebase.getActiveRiders(cityID: f.id).then((onValue) {
             ref
                 .read(currentLocationProvider.notifier)
                 .update((state) => newAddress);
             ref
                 .read(currentActiveRidersStateProvider.notifier)
-                .update((r) => ondata);
+                .update((r) => onValue);
           });
           ref
               .read(currentUserProvider.notifier)

@@ -29,6 +29,7 @@ class PhoneAuthService {
           await _auth.signInWithCredential(credential);
         },
         verificationFailed: (err) {
+          onIDCreated("");
           Fluttertoast.showToast(msg: err.message!);
           throw Exception(err.message);
         },
@@ -40,6 +41,7 @@ class PhoneAuthService {
         },
       );
     } catch (e) {
+      onIDCreated("");
       return;
     }
   }

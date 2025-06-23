@@ -10,23 +10,24 @@ class UserAddress extends CurrentAddress {
   final int stateID;
   final int cityID;
   final int brgyID;
-  UserAddress(
-      {required super.pinned,
-      required super.city,
-      required super.coordinates,
-      required super.locality,
-      required super.countryCode,
-      required this.id,
-      required this.title,
-      required super.country,
-      required super.barangay,
-      required super.region,
-      required super.state,
-      this.landmark,
-      required this.brgyID,
-      required this.cityID,
-      required this.stateID,
-      required super.addressLine});
+  UserAddress({
+    required super.pinned,
+    required super.city,
+    required super.coordinates,
+    required super.locality,
+    required super.countryCode,
+    required this.id,
+    required this.title,
+    required super.country,
+    required super.barangay,
+    required super.region,
+    required super.state,
+    this.landmark,
+    required this.brgyID,
+    required this.cityID,
+    required this.stateID,
+    required super.addressLine,
+  });
   factory UserAddress.fromJson(Map<String, dynamic> json) {
     final List<double> c = json['coordinates']
         .toString()
@@ -40,8 +41,9 @@ class UserAddress extends CurrentAddress {
       stateID: json['state_id'] == null
           ? -1
           : int.parse(json['state_id'].toString()),
-      cityID:
-          json['city_id'] == null ? -1 : int.parse(json['city_id'].toString()),
+      cityID: json['city_id'] == null
+          ? -1
+          : int.parse(json['city_id'].toString()),
       landmark: json['landmark'] ?? '',
       barangay: json['barangay'] ?? "",
       state: json['state'],
@@ -62,19 +64,19 @@ class UserAddress extends CurrentAddress {
   String toString() => "${toJson()}";
 
   Map<String, dynamic> toJson() => {
-        'landmark': landmark,
-        "title": title,
-        'id': id,
-        "barangay_id": brgyID,
-        "barangay": barangay,
-        "city": city,
-        "city_id": cityID,
-        "state_id": stateID,
-        "state": state,
-        "pinned_address": pinned,
-        "region": region,
-        "address_line": addressLine,
-      };
+    'landmark': landmark,
+    "title": title,
+    'id': id,
+    "barangay_id": brgyID,
+    "barangay": barangay,
+    "city": city,
+    "city_id": cityID,
+    "state_id": stateID,
+    "state": state,
+    "pinned_address": pinned,
+    "region": region,
+    "address_line": addressLine,
+  };
   UserAddress copyWith({
     String? addressLine,
     String? city,
@@ -113,18 +115,20 @@ class UserAddress extends CurrentAddress {
     );
   }
 
-  String stringify() => "$barangay, $city, $state";
+  String stringify() =>
+      "${addressLine.isEmpty ? "" : "$addressLine, "}$barangay, $city, $state"
+          .capitalizeWords();
 
   CurrentAddress toAddress() => CurrentAddress(
-        addressLine: addressLine,
-        city: city,
-        coordinates: coordinates,
-        locality: locality,
-        countryCode: countryCode,
-        country: country,
-        barangay: barangay,
-        region: region,
-        state: state,
-        pinned: pinned,
-      );
+    addressLine: addressLine,
+    city: city,
+    coordinates: coordinates,
+    locality: locality,
+    countryCode: countryCode,
+    country: country,
+    barangay: barangay,
+    region: region,
+    state: state,
+    pinned: pinned,
+  );
 }

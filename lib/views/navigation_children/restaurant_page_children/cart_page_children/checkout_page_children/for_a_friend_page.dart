@@ -220,8 +220,9 @@ class _PlaceOrderForFriendPageState
       setState(() {
         forReshow = order;
       });
-      // Fluttertoast.showToast(msg: "${order.reference} has been placed");
-      await _api.codPayment(order.id);
+      if (onlineData == null) {
+        await _api.codPayment(order.id);
+      }
       await _firestore.addNewOrder(
         cartItems: cData.cart.items,
         online: onlineData,
@@ -231,12 +232,19 @@ class _PlaceOrderForFriendPageState
         isFriendPay,
         currentUser.id,
         merchant: cData.cart.merchant,
+        refCode: order.order.reference,
         items: cData.cart.items
             .map((e) => "${e.quantity}x ${e.menuName}")
             .toList()
             .join(','),
         riderIds: top3.map((e) => e.riderId).toList(),
         nomnomCoins: nomnomPointsUsed,
+        paymentData: PaymentData(
+          isPaid: onlineData != null,
+          paymentMethod: paymentMethod == 0
+              ? "Cash On Delivery"
+              : "Online Payment",
+        ),
       );
       await showPopup(order);
     }
@@ -268,127 +276,83 @@ class _PlaceOrderForFriendPageState
       transitionDuration: 300.ms,
     );
   }
-  // checkout(UserAddress selectedLocation, UserModel currentUser,
-  //     List<RiderFirestore> f,
-  //     {bool isOnline = false}) async {
-  //   final List<RiderOpinion> top3 =
-  //       await f.getTop3(storePoint: cData.cart.merchant.coordinates);
-  //   // return;
-  //   if (isOnline) {
-  //     //
-  //     final payment = await _api.onlinePayment(
-  //       merchantId: cData.cart.merchant.id,
-  //       cartIds: cData.cart.items.map((e) => e.cartID).toList(),
-  //       isPickup: delType.id == 2,
-  //       isPreorder: isPreorder,
-  //       deliveryDate: deliveryDate,
-  //       deliveryTime: deliveryTime,
-  //       hasUtensils: hasUtensils,
-  //       pricing: cData.pricing,
-  //       points: nomnomPointsUsed.toDouble(),
-  //       riderPredictions: top3,
-  //       isForFriend: cData.isForFriend,
-  //       storeLocation: cData.cart.merchant.coordinates,
-  //       deliveryPoint: selectedLocation.coordinates,
-  //       address: selectedLocation,
-  //       landmark: _landmark.text,
-  //       note: cData.note,
-  //       name: _name.text,
-  //       lastname: _lastname.text,
-  //       middlename: "",
-  //       mobileNumber: _phone.text,
-  //       isFriendPay: isFriendPay,
-  //       amount: cData.pricing.total.ceilToDouble(),
-  //     );
-  //     if (payment != null) {
-  //       // ignore: use_build_context_synchronously
-  //       await Navigator.of(context).push(
-  //         MaterialPageRoute(
-  //           builder: (context) => DragonpayPage(
-  //             onTransactionSuccess: (txID) async {
-  //
-  //             },
-  //             data: payment,
-  //           ),
-  //         ),
-  //       );
-  //     } else {
-  //       Fluttertoast.showToast(msg: "UNABLE TO PROCESS PAYMENT");
-  //     }
-  //   } else {
-  //     //
-  //     final order = await _api.checkout(
-  //       merchantId: cData.cart.merchant.id,
-  //       cartIds: cData.cart.items.map((e) => e.cartID).toList(),
-  //       isPickup: delType.id == 2,
-  //       isPreorder: isPreorder,
-  //       deliveryDate: deliveryDate,
-  //       deliveryTime: deliveryTime.addMinutes(cData.etaMinute + 10),
-  //       hasUtensils: hasUtensils,
-  //       pricing: cData.pricing,
-  //       points: nomnomPointsUsed.toDouble(),
-  //       riderPredictions: top3,
-  //       isForFriend: cData.isForFriend,
-  //       storeLocation: cData.cart.merchant.coordinates,
-  //       deliveryPoint: selectedLocation.coordinates,
-  //       address: selectedLocation,
-  //       landmark: _landmark.text,
-  //       note: cData.note,
-  //       name: _name.text,
-  //       lastname: _lastname.text,
-  //       isFriendPay: false,
-  //       middlename: "",
-  //       mobileNumber: _phone.text,
-  //     );
-  //     if (order != null) {
-  //       final AreaSetting? settings = ref.watch(areaSettingsProvider);
-  //       if (settings == null) return;
-  //       // Fluttertoast.showToast(msg: "${order.reference} has been placed");
-  //       await _api.codPayment(order.id);
-  //       await _firestore.addNewOrder(
-  //         cartItems: cData.cart.items,
-  //         // isPaid: isOnline,
-  //         // paymentMethod: isOnline ? "Online Payment" : "Cash On Delivery",
-  //         settings: settings,
-  //         order.order,
-  //         cData.etaMinute,
-  //         false,
-  //         currentUser.id,
-  //         merchant: cData.cart.merchant,
-  //         items: cData.cart.items
-  //             .map((e) => "${e.quantity}x ${e.menuName}")
-  //             .toList()
-  //             .join(','),
-  //         riderIds: top3.map((e) => e.riderId).toList(),
-  //         nomnomCoins: nomnomPointsUsed,
-  //       );
-  //       await showGeneralDialog(
-  //         // ignore: use_build_context_synchronously
-  //         context: context,
-  //         pageBuilder: (context, a1, a2) => CheckoutSummary(
-  //           orderId: order.id,
-  //           items: cData.cart.items,
-  //           data: cData,
-  //           orderRef: order.reference,
-  //         ),
-  //         barrierColor: Colors.black.withOpacity(.5),
-  //         barrierLabel: "",
-  //         barrierDismissible: false,
-  //         transitionBuilder: (context, a1, a2, c) => Opacity(
-  //           opacity: a1.value,
-  //           child: ScaleTransition(
-  //             scale: a1,
-  //             child: Center(child: c),
-  //           ),
-  //         ),
-  //         transitionDuration: 300.ms,
-  //       );
-  //     }
-  //   }
 
-  //   ref.invalidate(futureCartProvider);
-  //   // ref.invalidate(futureClientPointsProvider);
-  // }
+  QuotationModel? pendingPayment;
+  Future<bool> preCheckoutSuccessful(
+    UserAddress selectedLocation,
+    UserModel currentUser,
+    List<RiderFirestore> f,
+  ) async {
+    final List<RiderOpinion> top3 = f.getTop3(
+      storePoint: cData.cart.merchant.coordinates,
+    );
+    cData.pricing.copyWith(
+      total:
+          ((cData.pricing.total - nomnomPointsUsed) *
+                  (paymentMethod == 1 ? 1.032 : 1))
+              .ceilToDouble(),
+    );
+    final order = await _api.checkout(
+      merchantId: cData.cart.merchant.id,
+      cartIds: cData.cart.items.map((e) => e.cartID).toList(),
+      isPickup: delType.id == 2,
+      isPreorder: isPreorder,
+      deliveryDate: deliveryDate,
+      deliveryTime: deliveryTime,
+      hasUtensils: hasUtensils,
+      pricing: cData.pricing,
+      points: nomnomPointsUsed.toDouble(),
+      riderPredictions: top3,
+      isForFriend: cData.isForFriend,
+      storeLocation: cData.cart.merchant.coordinates,
+      deliveryPoint: selectedLocation.coordinates,
+      address: selectedLocation,
+      landmark: _landmark.text,
+      note: cData.note,
+      name: _name.text,
+      lastname: _lastname.text,
+      isFriendPay: isFriendPay,
+      middlename: "",
+      mobileNumber: _phone.text,
+    );
+    if (order != null) {
+      final AreaSetting? settings = ref.watch(areaSettingsProvider);
+      // if (settings == null) return false;
+      if (settings != null) {
+        await _firestore.addNewOrder(
+          customStatus: -1,
+          cartItems: cData.cart.items,
+          online: null,
+          paymentData: PaymentData(
+            isPaid: false,
+            paymentMethod: paymentMethod == 0
+                ? "Cash On Delivery"
+                : "Online Payment",
+          ),
+          // isPaid: onlineData != null,
+          // paymentMethod:
+          //     onlineData != null ? "Online Payment" : "Cash On Delivery",
+          settings: settings,
+          order.order,
+          cData.etaMinute,
+          false,
+          currentUser.id,
+          merchant: cData.cart.merchant,
+          refCode: order.order.reference,
+          items: cData.cart.items
+              .map((e) => "${e.quantity}x ${e.menuName}")
+              .toList()
+              .join(','),
+          riderIds: top3.map((e) => e.riderId).toList(),
+          nomnomCoins: nomnomPointsUsed,
+        );
+      }
+      setState(() {
+        pendingPayment = order;
+      });
+    }
+    return order != null;
+  }
 
   GeoPoint? selectedPoint;
   int paymentMethod = 1;
@@ -411,6 +375,7 @@ class _PlaceOrderForFriendPageState
   Widget build(BuildContext context) {
     final myLocation = ref.watch(currentLocationProvider);
     final currentUser = ref.watch(currentUserProvider);
+    final activeRiders = ref.watch(currentActiveRiders);
     // final initLocation = selectedLocation;
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
@@ -833,21 +798,47 @@ class _PlaceOrderForFriendPageState
                                   },
                                 ],
                               ),
+
                               const Gap(15),
+
                               Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(
-                                    paymentMethod == 0
-                                        ? "Cash"
-                                        : Platform.isIOS
-                                        ? "Apple Pay"
-                                        : "Google Pay",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w600,
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          paymentMethod == 0
+                                              ? "Cash"
+                                              : "Online Payment",
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        if (paymentMethod == 1) ...{
+                                          Text(
+                                            "Please wait until the payment gateway redirect you back on this page or you will lose your data.",
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              color: ColorPalette.sred,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        },
+                                      ],
                                     ),
                                   ),
+                                  // Text(
+                                  //   paymentMethod == 0
+                                  //       ? "Cash On Delivery"
+                                  //       : "Online Payment",
+                                  //   style: TextStyle(
+                                  //     fontWeight: FontWeight.w600,
+                                  //   ),
+                                  // ),
                                   Text(
                                     cData.pricing.total.ceil().toAmount(),
                                     style: TextStyle(
@@ -1118,6 +1109,10 @@ class _PlaceOrderForFriendPageState
                       color: orangePalette,
                       elevation: 0,
                       onPressed: () async {
+                        final List<int> activeRiderIds =
+                            (activeRiders.value ?? [])
+                                .map((e) => e.riderID)
+                                .toList();
                         if (_kForm.currentState!.validate()) {
                           if (widget.data.cart.merchant.city.id !=
                               deliveryAddress?.cityID) {
@@ -1130,29 +1125,40 @@ class _PlaceOrderForFriendPageState
                               .read(cartLoadingProvider.notifier)
                               .update((r) => true);
 
+                          if ((activeRiders.value ?? []).isEmpty) {
+                            Fluttertoast.showToast(
+                              msg: "No active riders in your area",
+                            );
+                            return;
+                          }
+                          if (deliveryAddress == null) {
+                            Fluttertoast.showToast(
+                              msg: "Please select an address",
+                            );
+                            return;
+                          }
                           final List<RiderFirestore> f = await _firestore
                               .getRidersFromFirestore();
+                          final List<RiderFirestore> activeRiderresult = f
+                              .where(
+                                (rider) =>
+                                    activeRiderIds.contains(rider.riderId),
+                              )
+                              .toList();
+                          ref
+                              .read(cartLoadingProvider.notifier)
+                              .update((r) => true);
 
-                          if (f.isNotEmpty) {
-                            if (deliveryAddress == null) {
-                              Fluttertoast.showToast(
-                                msg: "Please select an address",
+                          final UserAddress newAddress = deliveryAddress =
+                              deliveryAddress!.copyWith(
+                                barangay: _brgy.text,
+                                pinned: _street.text,
                               );
-                              return;
-                            }
-                            final UserAddress newAddress = deliveryAddress =
-                                deliveryAddress!.copyWith(
-                                  barangay: _brgy.text,
-                                  pinned: _street.text,
-                                );
-                            await checkout(newAddress, currentUser!, f);
-                          }
-                          // ref
-                          //     .read(currentLocationProvider.notifier)
-                          //     .update((r) => initLocation);
-                          // final List<RiderOpinion> riders = f;
-
-                          // await Future.delayed(1000.ms);
+                          await checkout(
+                            newAddress,
+                            currentUser!,
+                            activeRiderresult,
+                          );
                           ref
                               .read(cartLoadingProvider.notifier)
                               .update((r) => false);
@@ -1178,6 +1184,40 @@ class _PlaceOrderForFriendPageState
                     ),
                   } else ...{
                     PlatformOnlinePaymentButton(
+                      hasCheckout: () async {
+                        final List<int> activeRiderIds =
+                            (activeRiders.value ?? [])
+                                .map((e) => e.riderID)
+                                .toList();
+                        if ((activeRiders.value ?? []).isEmpty) {
+                          Fluttertoast.showToast(
+                            msg: "No active riders in your area",
+                          );
+                          return false;
+                        }
+                        ref
+                            .read(cartLoadingProvider.notifier)
+                            .update((r) => true);
+                        final List<RiderFirestore> f = await _firestore
+                            .getRidersFromFirestore();
+                        final List<RiderFirestore> activeRiderresult = f
+                            .where(
+                              (rider) => activeRiderIds.contains(rider.riderId),
+                            )
+                            .toList();
+
+                        final bool result = await preCheckoutSuccessful(
+                          deliveryAddress!,
+                          currentUser,
+                          activeRiderresult,
+                        );
+                        if (!result) {
+                          ref
+                              .read(cartLoadingProvider.notifier)
+                              .update((r) => false);
+                        }
+                        return result;
+                      },
                       reshow: () async {
                         if (forReshow != null) {
                           await showPopup(forReshow!);
@@ -1188,218 +1228,24 @@ class _PlaceOrderForFriendPageState
                           ((cData.pricing.total - nomnomPointsUsed) *
                                   (paymentMethod == 1 ? 1.032 : 1))
                               .ceilToDouble(),
-                      // // ref: widget.data.,
-                      // total: (((((widget.data.cart.items.fold(
-                      //                     0,
-                      //                     (prev, n) => (prev +
-                      //                             n.calculateSubtotal(
-                      //                                 markUpRate))
-                      //                         .toInt()) +
-                      //                 widget.data.pricing.deliveryFee)) -
-                      //             nomnomPointsUsed)) *
-                      //         1.032)
-                      //     .ceilToDouble(),
                       isValid: () => _kForm.currentState!.validate(),
                       onSuccess: (txID, externalID) async {
-                        // Navigator.of(context).pop();
-                        final List<RiderFirestore> f = await _firestore
-                            .getRidersFromFirestore();
+                        if (pendingPayment == null) return;
+                        await _firestore.updateOnlinePayment(
+                          refcode: pendingPayment!.order.reference,
+                          txID: txID,
+                          eID: externalID,
+                          additionalcharge:
+                              ((cData.pricing.total - nomnomPointsUsed) * .032)
+                                  .ceilToDouble(),
+                        );
+                        ref
+                            .read(cartLoadingProvider.notifier)
+                            .update((r) => false);
 
-                        if (f.isNotEmpty) {
-                          await checkout(
-                            deliveryAddress!,
-                            currentUser,
-                            f,
-                            onlineData: OnlinePaymentData(
-                              additionalCharge:
-                                  ((cData.pricing.total - nomnomPointsUsed) *
-                                          .032)
-                                      .ceilToDouble(),
-                              txID: txID,
-                              externalID: externalID,
-                            ),
-                          );
-                          ref
-                              .read(cartLoadingProvider.notifier)
-                              .update((r) => true);
-
-                          ref
-                              .read(currentLocationProvider.notifier)
-                              .update((r) => myLocation);
-                          ref
-                              .read(cartLoadingProvider.notifier)
-                              .update((r) => false);
-                        }
+                        await showPopup(pendingPayment!);
                       },
-                      // items: [],
-                      // items: [
-                      //   PaymentItem(
-                      //     status: PaymentItemStatus.final_price,
-                      //     type: PaymentItemType.item,
-                      //     amount: widget.data.pricing.deliveryFee
-                      //         .toStringAsFixed(2),
-                      //     label: "Nom Nom Delivery Fee",
-                      //   ),
-                      //   PaymentItem(
-                      //     status: PaymentItemStatus.final_price,
-                      //     type: PaymentItemType.item,
-                      //     amount: widget.data.cart.items
-                      //         .fold(
-                      //             0,
-                      //             (prev, n) =>
-                      //                 (prev + n.calculateSubtotal(markUpRate))
-                      //                     .toInt())
-                      //         .toStringAsFixed(2),
-                      //     label: "Item Subtotal",
-                      //   ),
-                      //   if (nomnomPointsUsed > 0) ...{
-                      //     PaymentItem(
-                      //       status: PaymentItemStatus.final_price,
-                      //       type: PaymentItemType.item,
-                      //       amount: "-$nomnomPointsUsed",
-                      //       label: "Nom Nom coin discount",
-                      //     ),
-                      //   },
-                      //   PaymentItem(
-                      //     status: PaymentItemStatus.final_price,
-                      //     type: PaymentItemType.total,
-                      //     amount:
-                      //         .toStringAsFixed(2),
-                      //     label: "Total Payment",
-                      //   ),
-                      // ],
                     ),
-                    // if (Platform.isIOS) ...{
-                    //   CustomApplePayButton(
-                    //       isValid: () {
-                    //         if (selectedPoint == null) {
-                    //           Fluttertoast.showToast(
-                    //               msg: "Please select your friend's location.",
-                    //               toastLength: Toast.LENGTH_LONG,
-                    //               gravity: ToastGravity.CENTER);
-                    //         }
-                    //         return _kForm.currentState!.validate() &&
-                    //             selectedPoint != null;
-                    //       },
-                    //       items: [
-                    //         ...cData.cart.items.map(
-                    //           (e) => PaymentItem(
-                    //             status: PaymentItemStatus.final_price,
-                    //             type: PaymentItemType.item,
-                    //             label: e.menuName,
-                    //             amount: e.subtotal.toStringAsFixed(2),
-                    //           ),
-                    //         ),
-                    //         PaymentItem(
-                    //           label: "Delivery Fee",
-                    //           type: PaymentItemType.item,
-                    //           status: PaymentItemStatus.final_price,
-                    //           amount:
-                    //               cData.pricing.deliveryFee.toStringAsFixed(2),
-                    //         ),
-                    //         PaymentItem(
-                    //           label: "Nom Nom Delivery App",
-                    //           type: PaymentItemType.total,
-                    //           status: PaymentItemStatus.final_price,
-                    //           amount: (cData.pricing.total - nomnomPointsUsed)
-                    //               .ceil()
-                    //               .toStringAsFixed(2),
-                    //         ),
-                    //       ],
-                    //       onResult: (paymentResult) async {
-                    //
-                    //         final List<RiderFirestore> f =
-                    //             await _firestore.getRidersFromFirestore();
-                    //         if (deliveryAddress == null) {
-                    //           Fluttertoast.showToast(
-                    //               msg: "Please select an address");
-                    //           return;
-                    //         }
-                    //         final UserAddress newAddress =
-                    //             deliveryAddress!.copyWith(
-                    //           barangay: _brgy.text,
-                    //           street: _street.text,
-                    //         );
-                    //         await checkout(
-                    //           newAddress,
-                    //           currentUser!,
-                    //           f,
-                    //           onlinePaymentGateway: "Google Pay",
-                    //           onlinePaymentTXId:
-                    //               paymentResult['transactionIdentifier'],
-                    //           gatewayFee: 0,
-                    //         );
-                    //         // await _api.onlinePayment(gateway: "ApplePay", orderId: orderId, amount: amount, referenceNumber: referenceNumber, transactionId: transactionId, gatewayFee: gatewayFee)
-                    //       },
-                    //       merchantName: "",
-                    //       total: (cData.pricing.total - nomnomPointsUsed)
-                    //           .ceilToDouble())
-                    // } else ...{
-                    //   CustomGooglePayButton(
-                    //     items: [
-                    //       ...cData.cart.items.map(
-                    //         (e) => PaymentItem(
-                    //           status: PaymentItemStatus.final_price,
-                    //           type: PaymentItemType.item,
-                    //           label: e.menuName,
-                    //           amount: e.subtotal.toStringAsFixed(2),
-                    //         ),
-                    //       ),
-                    //       PaymentItem(
-                    //         label: "Delivery Fee",
-                    //         type: PaymentItemType.item,
-                    //         status: PaymentItemStatus.final_price,
-                    //         amount:
-                    //             cData.pricing.deliveryFee.toStringAsFixed(2),
-                    //       ),
-                    //       PaymentItem(
-                    //         label: "Nom Nom Delivery App",
-                    //         type: PaymentItemType.total,
-                    //         status: PaymentItemStatus.final_price,
-                    //         amount: (cData.pricing.total - nomnomPointsUsed)
-                    //             .ceil()
-                    //             .toStringAsFixed(2),
-                    //       ),
-                    //     ],
-                    //     onPressed: () {
-                    //       if (selectedPoint == null) {
-                    //         Fluttertoast.showToast(
-                    //             msg: "Please select your friend's location.",
-                    //             toastLength: Toast.LENGTH_LONG,
-                    //             gravity: ToastGravity.CENTER);
-                    //       }
-                    //       return _kForm.currentState!.validate() &&
-                    //           selectedPoint != null;
-                    //     },
-                    //     onResult: (paymentResult) async {
-                    //
-                    //       final List<RiderFirestore> f =
-                    //           await _firestore.getRidersFromFirestore();
-                    //       if (deliveryAddress == null) {
-                    //         Fluttertoast.showToast(
-                    //             msg: "Please select an address");
-                    //         return;
-                    //       }
-                    //       final UserAddress newAddress =
-                    //           deliveryAddress!.copyWith(
-                    //         barangay: _brgy.text,
-                    //         street: _street.text,
-                    //       );
-                    //       await checkout(
-                    //         newAddress,
-                    //         currentUser!,
-                    //         f,
-                    //         onlinePaymentGateway: "Google Pay",
-                    //         onlinePaymentTXId:
-                    //             paymentResult['transactionIdentifier'],
-                    //         gatewayFee: 0,
-                    //       );
-                    //     },
-                    //     merchantName: '',
-                    //     total: (cData.pricing.total - nomnomPointsUsed)
-                    //         .ceilToDouble(),
-                    //   )
-                    // }
                   },
                 ],
               ),

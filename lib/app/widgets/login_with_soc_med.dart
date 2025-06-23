@@ -1,18 +1,21 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
+import 'package:nomnom/providers/app_providers.dart';
 import 'package:nomnom/services/firebase/apple_auth_service.dart';
 import 'package:nomnom/services/firebase/facebook_auth_service.dart';
 import 'package:nomnom/services/firebase/google_auth_service.dart';
 
-class LoginWithSocMed extends StatelessWidget {
+class LoginWithSocMed extends ConsumerWidget {
   const LoginWithSocMed({super.key, required this.onUserCallback});
-  final Function(User, int) onUserCallback;
+  final Function(User?, int) onUserCallback;
   static final GoogleAuthService _google = GoogleAuthService.instance;
   static final AppleAuthService _apple = AppleAuthService.instance;
   static final FacebookAuthService _facebook = FacebookAuthService.instance;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final config = ref.watch(appRemoteConfigProvider);
     final Size size = MediaQuery.of(context).size;
     return Column(
       children: [
@@ -44,9 +47,7 @@ class LoginWithSocMed extends StatelessWidget {
               child: button(
                 () async {
                   final user = await _apple.signIn();
-                  if (user != null) {
-                    onUserCallback(user, 2);
-                  }
+                  onUserCallback(user, 2);
                 },
                 label: "Apple ID",
                 assetPath: "assets/icons/apple.png",
@@ -56,26 +57,25 @@ class LoginWithSocMed extends StatelessWidget {
               child: button(
                 () async {
                   final user = await _google.signIn();
-                  if (user != null) {
-                    onUserCallback(user, 1);
-                  }
+                  onUserCallback(user, 1);
                 },
                 label: "Google",
                 assetPath: "assets/icons/google.png",
               ),
             ),
-            Expanded(
-              child: button(
-                () async {
-                  final user = await _facebook.signIn();
-                  if (user != null) {
+            if (config.showFBBtn) ...{
+              Expanded(
+                child: button(
+                  () async {
+                    final user = await _facebook.signIn();
                     onUserCallback(user, 3);
-                  }
-                },
-                label: "Facebook",
-                assetPath: "assets/icons/facebook.png",
+                  },
+                  label: "Facebook",
+                  assetPath: "assets/icons/facebook.png",
+                ),
               ),
-            ),
+            },
+
             // MaterialButton(
             //   shape: RoundedRectangleBorder(
             //       borderRadius: BorderRadius.circular(6),

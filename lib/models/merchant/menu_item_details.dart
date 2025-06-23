@@ -9,49 +9,48 @@ class MenuItemDetails extends MenuItem {
   final RawCategory category;
   final List<OptionCategory> optionCategories;
 
-  MenuItemDetails(
-      {required super.subCat,
-      required super.mainCat,
-      required super.itemVariation,
-      required super.id,
-      required super.pid,
-      required super.name,
-      required super.rate,
-      required super.type,
-      required super.unit,
-      required super.price,
-      required super.sizeId,
-      required super.isAmount,
-      required super.photoUrl,
-      required super.basePrice,
-      required super.createdAt,
-      required this.optionCategories,
-      required super.isPercent,
-      required super.isPopular,
-      required super.orderType,
-      required super.updatedAt,
-      required super.categoryId,
-      required super.description,
-      required super.merchantId,
-      required super.typeConfig,
-      required super.isAvailable,
-      required super.extraRequired,
-      required super.quantityLimit,
-      required super.subCategoryId,
-      required super.preparationDays,
-      required super.preparationTime,
-      required this.category,
-      required this.merchant,
-      required super.classificationId});
+  MenuItemDetails({
+    required super.subCat,
+    required super.mainCat,
+    required super.itemVariation,
+    required super.id,
+    required super.pid,
+    required super.name,
+    required super.rate,
+    required super.type,
+    required super.unit,
+    required super.price,
+    required super.sizeId,
+    required super.isAmount,
+    required super.photoUrl,
+    required super.basePrice,
+    required super.createdAt,
+    required this.optionCategories,
+    required super.isPercent,
+    required super.isPopular,
+    required super.orderType,
+    required super.updatedAt,
+    required super.categoryId,
+    required super.description,
+    required super.merchantId,
+    required super.typeConfig,
+    required super.isAvailable,
+    required super.extraRequired,
+    required super.quantityLimit,
+    required super.subCategoryId,
+    required super.preparationDays,
+    required super.preparationTime,
+    required this.category,
+    required this.merchant,
+    required super.classificationId,
+  });
 
   factory MenuItemDetails.fromJson(Map<String, dynamic> json) {
     final List options = json['option_categories'] ?? [];
     return MenuItemDetails(
       itemVariation: json['item_variation'] == null
           ? null
-          : ItemVariation.fromJson(
-              json['item_variation'],
-            ),
+          : ItemVariation.fromJson(json['item_variation']),
       optionCategories: options.map((e) => OptionCategory.fromJson(e)).toList(),
       mainCat: json['main_category'],
       subCat: json['sub_category'],
@@ -60,11 +59,14 @@ class MenuItemDetails extends MenuItem {
       name: json['name'],
       rate: json['rate'].toDouble(),
       type: json['type'],
-      unit: json['unit'],
-      price: json['price'].toDouble(),
+      unit: json['unit'] ?? "",
+      price: double.parse(json['price'].toString()) == 0
+          ? json['base_price'].toDouble()
+          : json['price'].toDouble(),
       sizeId: json['size_id'],
       isAmount: json['is_amount'],
-      photoUrl: json['photo_url'] ??
+      photoUrl:
+          json['photo_url'] ??
           "https://back.nomnomdelivery.com/images/no_image_placeholder.jpg",
       basePrice: json['base_price'].toDouble(),
       createdAt: DateTime.parse(json['created_at']),
@@ -91,10 +93,7 @@ class MenuItemDetails extends MenuItem {
   }
   Map<String, dynamic> toMap() {
     final body = toJson();
-    body.addAll({
-      'options': [],
-      'merchant': merchant.toJson(),
-    });
+    body.addAll({'options': [], 'merchant': merchant.toJson()});
     return body;
   }
 

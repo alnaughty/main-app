@@ -56,32 +56,7 @@ class _StoreDetailsMenuPageState extends ConsumerState<StoreDetailsMenuPage>
       widget.model.currentSchedule.endTime.toTimeOfDay;
 
   late List<Tab> tabs = widget.tabs;
-  late final ScrollController _scrollController = ScrollController()
-    ..addListener(() {
-      double offset = _scrollController.offset;
-      titleOpacity = (offset > 217) ? 1.0 : (offset / 217).clamp(0.0, 1.0);
-      List<GlobalKeySections> visibleKeys = [];
-      for (GlobalKeySections section in _sections) {
-        final RenderObject? renderObject = section.key.currentContext
-            ?.findRenderObject();
-        if (renderObject != null) {
-          final RenderBox renderBox = renderObject as RenderBox;
-          final Offset position = renderBox.localToGlobal(Offset.zero);
-          final Size size = renderBox.size;
-
-          // Adjust visibility check based on your specific needs
-          // For example, you could check if the widget is fully visible, partially visible, or completely offscreen.
-          final isTargetVisible =
-              position.dy >= 0 &&
-              position.dy + size.height <= MediaQuery.of(context).size.height;
-          if (isTargetVisible) {
-            visibleKeys.add(section);
-          }
-        }
-      }
-      controller.animateTo(visibleKeys.first.index);
-      setState(() {});
-    });
+  late final ScrollController _scrollController;
   late final detailsProvider = FutureProvider<MerchantDetails>((ref) async {
     final u = ref.read(currentUserProvider);
     final result = await widget.model.details(isPublic: u == null);
@@ -92,6 +67,47 @@ class _StoreDetailsMenuPageState extends ConsumerState<StoreDetailsMenuPage>
     length: tabs.length,
     vsync: this,
   );
+  _scrolllistener() {
+    double offset = _scrollController.offset;
+    titleOpacity = (offset > 217) ? 1.0 : (offset / 217).clamp(0.0, 1.0);
+    List<GlobalKeySections> visibleKeys = [];
+    for (GlobalKeySections section in _sections) {
+      final RenderObject? renderObject = section.key.currentContext
+          ?.findRenderObject();
+      if (renderObject != null) {
+        final RenderBox renderBox = renderObject as RenderBox;
+        final Offset position = renderBox.localToGlobal(Offset.zero);
+        final Size size = renderBox.size;
+
+        // Adjust visibility check based on your specific needs
+        // For example, you could check if the widget is fully visible, partially visible, or completely offscreen.
+        final isTargetVisible =
+            position.dy >= 0 &&
+            position.dy + size.height <= MediaQuery.of(context).size.height;
+        if (isTargetVisible) {
+          visibleKeys.add(section);
+        }
+      }
+    }
+    if (visibleKeys.isNotEmpty) {
+      controller.animateTo(visibleKeys.first.index);
+    }
+    setState(() {});
+  }
+
+  @override
+  void initState() {
+    _scrollController = ScrollController();
+    _scrollController.addListener(_scrolllistener);
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_scrolllistener);
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   // void _onTabChanged() {
   //   if (controller.indexIsChanging) {
@@ -421,6 +437,7 @@ class _StoreDetailsMenuPageState extends ConsumerState<StoreDetailsMenuPage>
               backgroundColor: scaffoldColor,
               bottom: menuResult.when(
                 data: (data) {
+                  print("MENU DATA : ${data}");
                   return PreferredSize(
                     preferredSize: Size.fromHeight(56),
                     child: Container(

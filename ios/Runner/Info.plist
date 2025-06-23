@@ -29,8 +29,9 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-			<string>fb415755528205886</string>
-			<string>com.googleusercontent.apps.660278184036-k6p7sv0iaeb92ra82trl0cthcmu3k7af</string>
+				<string>fb415755528205886</string>
+				<string>com.googleusercontent.apps.660278184036-2i9tms4f3gldqsrdhsp6tvju4tim4624</string>
+				<string>app-1-660278184036-ios-cd23b39d1afb9cb381f771</string>
 			</array>
 			<key>CFBundleURLName</key>
 			<!-- You can find it on /ios/project.pbxproj - 'PRODUCT_BUNDLE_IDENTIFIER' -->
@@ -46,7 +47,7 @@
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>GIDClientID</key>
-	<string>660278184036-k6p7sv0iaeb92ra82trl0cthcmu3k7af.apps.googleusercontent.com</string>
+	<string>660278184036-2i9tms4f3gldqsrdhsp6tvju4tim4624.apps.googleusercontent.com</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSAppleMusicUsageDescription</key>

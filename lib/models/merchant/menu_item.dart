@@ -91,10 +91,12 @@ class OrderItem {
       isAvailable: json['is_available'],
       isAmount: json['is_amount'],
       isPercent: json['is_percent'],
-      price: json['price'].toDouble(),
+      price: double.parse(json['price'].toString()) == 0
+          ? json['base_price'].toDouble()
+          : json['price'].toDouble(),
       rate: json['rate'].toDouble(),
       basePrice: json['base_price'].toDouble(),
-      unit: json['unit'],
+      unit: json['unit'] ?? "",
       quantity: json['quantity'],
       createdAt: DateTime.parse(json['created_at']),
       updatedAt: DateTime.parse(json['updated_at']),
@@ -121,20 +123,14 @@ class OrderType {
 
   factory OrderType.fromJson(Map<String, dynamic> json) {
     try {
-      return OrderType(
-        id: json['id'],
-        text: json['text'],
-      );
+      return OrderType(id: json['id'], text: json['text']);
     } catch (e) {
       return OrderType(id: 1, text: "Same Day");
     }
   }
   static OrderType none() => OrderType(id: 3, text: "Same Day/Pre-Order");
 
-  Map<String, dynamic> toJson() => {
-        "id": id,
-        "name": text,
-      };
+  Map<String, dynamic> toJson() => {"id": id, "name": text};
 
   @override
   String toString() => "${toJson()}";
@@ -144,22 +140,13 @@ class Classification {
   final int id;
   final String name;
 
-  Classification({
-    required this.id,
-    required this.name,
-  });
+  Classification({required this.id, required this.name});
 
   factory Classification.fromJson(Map<String, dynamic> json) {
-    return Classification(
-      id: json['id'],
-      name: json['name'],
-    );
+    return Classification(id: json['id'], name: json['name']);
   }
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-    };
+    return {'id': id, 'name': name};
   }
 }
 
@@ -183,22 +170,13 @@ class RawCategory {
   final int id;
   final String name;
 
-  RawCategory({
-    required this.id,
-    required this.name,
-  });
+  RawCategory({required this.id, required this.name});
 
   factory RawCategory.fromJson(Map<String, dynamic> json) {
-    return RawCategory(
-      id: json['id'],
-      name: json['name'],
-    );
+    return RawCategory(id: json['id'], name: json['name']);
   }
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-    };
+    return {'id': id, 'name': name};
   }
 }
 
@@ -270,9 +248,7 @@ class MenuItem {
     return MenuItem(
       itemVariation: json['item_variation'] == null
           ? null
-          : ItemVariation.fromJson(
-              json['item_variation'],
-            ),
+          : ItemVariation.fromJson(json['item_variation']),
       mainCat: json['main_category'],
       subCat: json['sub_category'],
       id: json['id'],
@@ -280,11 +256,14 @@ class MenuItem {
       name: json['name'],
       rate: json['rate'].toDouble(),
       type: json['type'],
-      unit: json['unit'],
-      price: json['price'].toDouble(),
+      unit: json["unit"] ?? "",
+      price: double.parse(json['price'].toString()) == 0
+          ? json['base_price'].toDouble()
+          : json['price'].toDouble(),
       sizeId: json['size_id'],
       isAmount: json['is_amount'],
-      photoUrl: json['photo_url'] ??
+      photoUrl:
+          json['photo_url'] ??
           "https://back.nomnomdelivery.com/images/no_image_placeholder.jpg",
       basePrice: json['base_price'].toDouble(),
       createdAt: DateTime.parse(json['created_at']),
@@ -353,8 +332,9 @@ class Addon {
 
   factory Addon.fromJson(Map<String, dynamic> json) {
     return Addon(
-      product:
-          json['product'] == null ? null : MenuItem.fromJson(json['product']),
+      product: json['product'] == null
+          ? null
+          : MenuItem.fromJson(json['product']),
       quantity: json['quantity'],
       totalPrice: json['total_price'].toDouble(),
       menuItemId: json['menu_item_id'],

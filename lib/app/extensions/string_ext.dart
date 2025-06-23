@@ -93,6 +93,27 @@ extension CAPITALIZER on String {
 }
 
 extension CONVERT on String {
+  String formatPhoneNumber() {
+    // Remove any non-numeric characters (optional)
+    String cleanedNumber = replaceAll(RegExp(r'\D'), '');
+
+    if (cleanedNumber.startsWith('0')) {
+      // Replace leading 0 with +63
+      return "+63${cleanedNumber.substring(1)}";
+    } else if (cleanedNumber.startsWith('63')) {
+      // If already in 63 format, just add +
+      return "+$cleanedNumber";
+    } else if (cleanedNumber.startsWith('+63')) {
+      // Already in correct format
+      return cleanedNumber;
+    } else if (cleanedNumber.startsWith('9')) {
+      return "+63$cleanedNumber";
+    } else {
+      // If it's an invalid format, return original (or handle error)
+      return this;
+    }
+  }
+
   String covertToValidPhoneNumber() {
     if (isValidPhoneNumber()) {
       // if (this[0] == '0' || this[0] == "+") {

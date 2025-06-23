@@ -91,7 +91,7 @@ class OrderItem {
       price: (json['price'] as num).toDouble(),
       rate: (json['rate'] as num).toDouble(),
       basePrice: (json['base_price'] as num).toDouble(),
-      unit: json['unit'],
+      unit: json['unit'] ?? "",
       quantity: json['quantity'],
       createdAt: json['created_at'],
       updatedAt: json['updated_at'],

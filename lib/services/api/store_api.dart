@@ -210,22 +210,51 @@ class StoreApi extends Network {
     }
   }
 
-  Future<MenuResult> getMenu(int id, {isPublic = false}) async {
+  static Future<MenuResult> getMenuStatic(int id, {isPublic = false}) async {
     try {
+      print("MERCHANT$id");
       final response = await get(
-        "${endpoint}menuitems/${isPublic ? "public/" : ""}get-merchant?merchant_id=$id"
+        "${Network.endpointStatic}menuitems/${isPublic ? "public/" : ""}get-merchant?merchant_id=$id"
             .toUri,
-        headers: headers,
+        headers: {
+          "Accept": "application/json",
+          HttpHeaders.authorizationHeader: "Bearer $_accessToken",
+        },
       );
+      // print("RESPONSE: ${json.decode(response.body)}");
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-
+        print("RESPONSE DATA $data");
         //
         return MenuResult.fromJson(data);
       }
 
       return MenuResult();
     } catch (e, s) {
+      print("ERROR : $e $s");
+      return MenuResult();
+    }
+  }
+
+  Future<MenuResult> getMenu(int id, {isPublic = false}) async {
+    try {
+      print("MERCHANT$id");
+      final response = await get(
+        "${endpoint}menuitems/${isPublic ? "public/" : ""}get-merchant?merchant_id=$id"
+            .toUri,
+        headers: headers,
+      );
+      // print("RESPONSE: ${json.decode(response.body)}");
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        print("RESPONSE DATA $data");
+        //
+        return MenuResult.fromJson(data);
+      }
+
+      return MenuResult();
+    } catch (e, s) {
+      print("ERROR : $e $s");
       return MenuResult();
     }
   }

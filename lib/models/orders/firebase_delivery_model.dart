@@ -13,14 +13,11 @@ class FireRating {
   final String feedback;
   const FireRating({required this.feedback, required this.rate});
   factory FireRating.fromJson(Map<String, dynamic> json) => FireRating(
-        feedback: json['feedback'] as String,
-        rate: json['rate'] as int,
-      );
+    feedback: json['feedback'] as String,
+    rate: json['rate'] as int,
+  );
 
-  Map<String, dynamic> toJson() => {
-        "feedback": feedback,
-        "rate": rate,
-      };
+  Map<String, dynamic> toJson() => {"feedback": feedback, "rate": rate};
 
   @override
   String toString() => "${toJson()}";
@@ -31,53 +28,55 @@ class FireRider {
   final int id;
   final String? phoneNumber;
   final FireRating? rate;
-  const FireRider(
-      {required this.fullname,
-      required this.id,
-      required this.photoUrl,
-      required this.phoneNumber,
-      required this.rate});
+  const FireRider({
+    required this.fullname,
+    required this.id,
+    required this.photoUrl,
+    required this.phoneNumber,
+    required this.rate,
+  });
 
   factory FireRider.fromJson(Map<String, dynamic> json) => FireRider(
-        rate: json['rate'] == null ? null : FireRating.fromJson(json['rate']),
-        fullname: json['fullname'],
-        phoneNumber: json['phone_number'],
-        id: json['id'],
-        photoUrl: json['photo_url'],
-      );
+    rate: json['rate'] == null ? null : FireRating.fromJson(json['rate']),
+    fullname: json['fullname'],
+    phoneNumber: json['phone_number'],
+    id: json['id'],
+    photoUrl: json['photo_url'],
+  );
 
   Map<String, dynamic> toJson() => {
-        "rate": rate?.toJson(),
-        "id": id,
-        "photo_url": photoUrl,
-        "fullname": fullname,
-        "phone_number": phoneNumber,
-      };
+    "rate": rate?.toJson(),
+    "id": id,
+    "photo_url": photoUrl,
+    "fullname": fullname,
+    "phone_number": phoneNumber,
+  };
 }
 
 class FireMerchant {
   final String name, photoUrl;
   final GeoPoint coordinates;
   final FireRating? rate;
-  const FireMerchant(
-      {required this.name,
-      required this.photoUrl,
-      required this.coordinates,
-      required this.rate});
+  const FireMerchant({
+    required this.name,
+    required this.photoUrl,
+    required this.coordinates,
+    required this.rate,
+  });
 
   factory FireMerchant.fromJson(Map<String, dynamic> json) => FireMerchant(
-        rate: json['rate'] == null ? null : FireRating.fromJson(json['rate']),
-        name: json['name'],
-        coordinates: json['coordinates'].toString().toGeopoint(),
-        photoUrl: json['photo'],
-      );
+    rate: json['rate'] == null ? null : FireRating.fromJson(json['rate']),
+    name: json['name'],
+    coordinates: json['coordinates'].toString().toGeopoint(),
+    photoUrl: json['photo'],
+  );
 
   Map<String, dynamic> toJson() => {
-        "rate": rate?.toJson(),
-        "name": name,
-        "photo_url": photoUrl,
-        "coordinates": "${coordinates.latitude},${coordinates.longitude}",
-      };
+    "rate": rate?.toJson(),
+    "name": name,
+    "photo_url": photoUrl,
+    "coordinates": "${coordinates.latitude},${coordinates.longitude}",
+  };
 }
 
 class FireItem {
@@ -200,42 +199,44 @@ class DeliveryModel {
   final int usedCoins;
   final FireOrderRating orderRating;
 
-  DeliveryModel(
-      {required this.merchant,
-      required this.deliveryTime,
-      required this.deliveryDate,
-      required this.deliveryFee,
-      required this.riderArrivedAt,
-      required this.riderDeliveredAt,
-      required this.riderPickedUpAt,
-      this.cancelCode,
-      this.cancelReason,
-      required this.reference,
-      required this.usedCoins,
-      required this.destination,
-      required this.eta,
-      required this.prepTime,
-      required this.isFriendPay,
-      required this.id,
-      required this.isForFriend,
-      required this.merchantId,
-      required this.recipient,
-      required this.riderCoordinates,
-      required this.rider,
-      required this.status,
-      required this.isPickup,
-      required this.isPreorder,
-      required this.timestamp,
-      required this.total,
-      required this.itemsString,
-      required this.storeAcceptedAt,
-      required this.items,
-      required this.orderRating});
-// 'is_pre_order': order.isPreorder,
-//       "is_pick_up": order.isPickUp,
+  DeliveryModel({
+    required this.merchant,
+    required this.deliveryTime,
+    required this.deliveryDate,
+    required this.deliveryFee,
+    required this.riderArrivedAt,
+    required this.riderDeliveredAt,
+    required this.riderPickedUpAt,
+    this.cancelCode,
+    this.cancelReason,
+    required this.reference,
+    required this.usedCoins,
+    required this.destination,
+    required this.eta,
+    required this.prepTime,
+    required this.isFriendPay,
+    required this.id,
+    required this.isForFriend,
+    required this.merchantId,
+    required this.recipient,
+    required this.riderCoordinates,
+    required this.rider,
+    required this.status,
+    required this.isPickup,
+    required this.isPreorder,
+    required this.timestamp,
+    required this.total,
+    required this.itemsString,
+    required this.storeAcceptedAt,
+    required this.items,
+    required this.orderRating,
+  });
+  // 'is_pre_order': order.isPreorder,
+  //       "is_pick_up": order.isPickUp,
   factory DeliveryModel.fromFirestore(Map<String, dynamic> data) {
-    final List itms =
-        data['cart_items'] == null ? [] : data['cart_items'] as List;
+    final List itms = data['cart_items'] == null
+        ? []
+        : data['cart_items'] as List;
 
     return DeliveryModel(
       usedCoins: (data['used_nomnom_coins'] ?? 0) as int,
@@ -252,14 +253,16 @@ class DeliveryModel {
           ? null
           : DateTime.parse(data['rider_picked_up_at'].toString()),
       items: itms.map((e) => CartItem.fromFirestore(e)).toList(),
-      cancelReason: data['reason_phrase'] as String?,
-      cancelCode: data['cancel_error'] as int?,
+      cancelReason: data['reason_phrase'] as String?, //reason
+      cancelCode: data['cancel_error'] as int?, //code
       storeAcceptedAt: data['store_accepted_at'] as Timestamp?,
       merchant: FireMerchant.fromJson(data['merchant']),
-      prepTime:
-          data['prep_time'] == null ? null : DateTime.parse(data['prep_time']),
-      isFriendPay:
-          data['is_pay_friend'] == null ? false : data['is_pay_friend'] as bool,
+      prepTime: data['prep_time'] == null
+          ? null
+          : DateTime.parse(data['prep_time']),
+      isFriendPay: data['is_pay_friend'] == null
+          ? false
+          : data['is_pay_friend'] as bool,
       reference: data['reference'] as String,
       deliveryTime: data['delivery_time'] == null
           ? TimeOfDay.now()
@@ -267,7 +270,8 @@ class DeliveryModel {
       deliveryDate: DateTime.parse(data['delivery_date'].toString()),
       deliveryFee: (data['delivery_fee'] as num).toDouble(),
       destination: FireDestination.fromFirestore(
-          data['destination'] as Map<String, dynamic>),
+        data['destination'] as Map<String, dynamic>,
+      ),
       eta: double.parse(data['eta'].toString()),
       id: data['id'] as int,
       isPreorder: data['is_pre_order'] as bool,
@@ -275,7 +279,8 @@ class DeliveryModel {
       isForFriend: data['is_for_friend'] as bool,
       merchantId: data['merchant_id'] as int,
       recipient: FireRecipient.fromFirestore(
-          data['recipient'] as Map<String, dynamic>),
+        data['recipient'] as Map<String, dynamic>,
+      ),
       riderCoordinates: data['rider_coordinates'] == null
           ? null
           : (data['rider_coordinates'] as String).toGeopoint(),
@@ -310,7 +315,7 @@ class DeliveryModel {
       'status': status,
       'timestamp': timestamp,
       'total': total,
-      "items_string": itemsString
+      "items_string": itemsString,
     };
   }
 
@@ -318,7 +323,8 @@ class DeliveryModel {
   String toString() => "${toFirestore()}";
 
   String statusString() {
-    const Map<int, String> statusMap = {
+    Map<int, String> statusMap = {
+      -1: "Pending payment",
       0: 'Waiting for Store',
       1: 'Preparing Order',
       11: 'Assigned',
@@ -328,11 +334,20 @@ class DeliveryModel {
       5: 'Order Delivered',
       7: 'User cancelled',
       6: 'Store Cancelled',
-      8: 'System Cancelled',
+      8: systemCancelReason(),
       9: 'Remitted',
     };
 
     return statusMap[status] ?? 'Unknown Status';
+  }
+
+  String systemCancelReason() {
+    if (cancelCode == null) {
+      return "System Cancelled";
+    } else if (cancelCode! >= 9) {
+      return "Admin Cancelled";
+    }
+    return "System Cancelled";
   }
 
   statusDateTime() {

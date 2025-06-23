@@ -23,6 +23,41 @@ import 'package:nomnom/views/navigation_children/drawer_children/user_address_pa
 import 'package:nomnom/views/navigation_children/restaurant_page.dart';
 import 'package:nomnom/views/navigation_page.dart';
 import 'package:upgrader/upgrader.dart';
+import 'package:version/version.dart';
+
+class _CustomIOSStore extends UpgraderStore {
+  @override
+  String get appStoreListingURL =>
+      'https://apps.apple.com/us/app/nom-nom-delivery/id6739423049';
+
+  @override
+  Future<UpgraderVersionInfo> getVersionInfo({
+    required UpgraderState state,
+    required Version installedVersion,
+    required String? country,
+    required String? language,
+  }) async {
+    return UpgraderVersionInfo(
+      appStoreListingURL: appStoreListingURL,
+      releaseNotes: 'New features and bug fixes!',
+    );
+  } // <-- Replace with your real App ID
+}
+
+// class _CustomAndroidStore extends UpgraderStore {
+//   @override
+//   String get playStoreListingURL
+//   @override
+//   Future<UpgraderVersionInfo> getVersionInfo({
+//     required UpgraderState state,
+//     required Version installedVersion,
+//     required String? country,
+//     required String? language,
+//   }) {
+//     // TODO: implement getVersionInfo
+//     throw UnimplementedError();
+//   }
+// }
 
 class NewNavigationPage extends ConsumerStatefulWidget {
   const NewNavigationPage({super.key, this.index = 0});
@@ -113,6 +148,7 @@ class _NewNavigationPageState extends ConsumerState<NewNavigationPage>
     WidgetsBinding.instance.addObserver(this);
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await Upgrader().initialize();
       await Future.value([initFCMListener()]);
       // initStream();
 
@@ -154,10 +190,26 @@ class _NewNavigationPageState extends ConsumerState<NewNavigationPage>
     if (Platform.isAndroid) {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     }
+    ref.watch(currentActiveRiders);
     return UpgradeAlert(
       upgrader: Upgrader(
-        debugDisplayAlways: true, // Always show for testing
-      ),
+        storeController: UpgraderStoreController(
+          onAndroid: () => UpgraderPlayStore(),
+          oniOS: () => UpgraderAppStore(),
+        ),
+        willDisplayUpgrade:
+            ({
+              required bool display,
+              String? installedVersion,
+              UpgraderVersionInfo? versionInfo,
+            }) {
+              print('Will display upgrade: $display');
+              print('Installed: $installedVersion');
+              print('Store version: ${versionInfo?.appStoreListingURL}');
+            },
+        debugDisplayAlways: false, // Always show for testing
+      )..initialize(),
+
       showIgnore: false,
       showLater: false,
       dialogStyle: Platform.isIOS

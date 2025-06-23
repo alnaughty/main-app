@@ -295,9 +295,11 @@ class _MainLoginPageState extends ConsumerState<MainLoginPage>
                                               isLoading = false;
                                             });
 
-                                            context.push(
-                                              "/main-login-page/otp-verification-page/$id/${_controller.text}",
-                                            );
+                                            if (id.isNotEmpty) {
+                                              context.push(
+                                                "/main-login-page/otp-verification-page/$id/${_controller.text}",
+                                              );
+                                            }
                                           },
                                         );
                                       }
@@ -319,7 +321,13 @@ class _MainLoginPageState extends ConsumerState<MainLoginPage>
                                       //1 = google
                                       //2 = apple
                                       //3 = facebook
-                                      await login(user, type);
+                                      if (user == null) {
+                                        setState(() {
+                                          isLoading = false;
+                                        });
+                                      } else {
+                                        await login(user, type);
+                                      }
                                     },
                                   ),
                                 ],

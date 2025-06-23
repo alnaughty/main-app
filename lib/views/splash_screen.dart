@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nomnom/app/mixins/color_palette.dart';
@@ -13,8 +13,8 @@ import 'package:nomnom/providers/app_providers.dart';
 import 'package:nomnom/providers/current_user_provider.dart';
 import 'package:nomnom/providers/user_providers.dart';
 import 'package:nomnom/services/api/auth.dart';
-import 'package:nomnom/services/app_service/location_permission.dart';
 import 'package:nomnom/services/data_cacher.dart';
+import 'package:nomnom/services/firebase/firebase_firestore_support.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -26,12 +26,26 @@ class SplashScreen extends ConsumerStatefulWidget {
 class _SplashScreenState extends ConsumerState<SplashScreen> with ColorPalette {
   final DataCacher _cacher = DataCacher.instance;
   final AuthApi _api = AuthApi();
-  late final NomnomLocationPermission _locationPermission =
-      NomnomLocationPermission.instance;
+  bool isMaintenance = false;
+  // late final NomnomLocationPermission _locationPermission =
+  //     NomnomLocationPermission.instance;
+  final FirebaseFirestoreSupport _ffs = FirebaseFirestoreSupport();
   Future<void> init() async {
-    await Future.delayed(1500.ms);
+    // await Future.delayed(1500.ms);
+    // check remoteConfig
+    final config = await _ffs.getRemoteConfig();
+    ref.read(appRemoteConfigProvider.notifier).update((r) => config);
     final String? token = _cacher.getUserToken();
-
+    setState(() {
+      isMaintenance = config.isMaintenance;
+    });
+    if (config.isMaintenance) {
+      await Fluttertoast.showToast(
+        msg: "App is under maintenance, please try again later",
+        gravity: ToastGravity.CENTER,
+      );
+      return;
+    }
     if (token == null) {
       context.pushReplacement('/landing-page');
     } else {
@@ -178,7 +192,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with ColorPalette {
                     // const Spacer(),
                     CustomLoader(
                       color: Colors.white,
-                      label: "Checking data, Please wait",
+                      label: isMaintenance
+                          ? "App is under maintenance"
+                          : "Checking data, Please wait",
                     ),
                     // const SafeArea(
                     //     child: SizedBox(

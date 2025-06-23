@@ -3,16 +3,27 @@ import 'package:nomnom/app/extensions/string_ext.dart';
 class LocationModel {
   final int id;
   final String name;
-  const LocationModel({required this.name, required this.id});
+  final List<int> mergedIds;
+  const LocationModel({
+    required this.name,
+    required this.id,
+    required this.mergedIds,
+  });
 
   factory LocationModel.fromJson(Map<String, dynamic> json) => LocationModel(
-      name: json['name'].toString().pascalToNormal(),
-      id: int.parse(json['id'].toString()));
+    mergedIds: json['merge_on'] == null
+        ? [int.parse(json['id'].toString())]
+        : json['merge_on']
+              .toString()
+              .replaceAll(RegExp(r'[\[\]]'), '')
+              .split(',')
+              .map((e) => int.parse(e))
+              .toList(),
+    name: json['name'].toString().pascalToNormal(),
+    id: int.parse(json['id'].toString()),
+  );
 
-  Map<String, dynamic> toJson() => {
-        "id": id,
-        "name": name,
-      };
+  Map<String, dynamic> toJson() => {"id": id, "name": name};
 
   @override
   String toString() => "${toJson()}";

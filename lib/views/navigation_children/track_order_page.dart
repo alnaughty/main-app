@@ -1069,7 +1069,7 @@ class _TrackOrderPageState extends ConsumerState<TrackOrderPage>
                                                                               final Uri
                                                                               uri = Uri(
                                                                                 scheme: 'tel',
-                                                                                path: model!.rider!.phoneNumber,
+                                                                                path: model!.rider!.phoneNumber?.formatPhoneNumber(),
                                                                               );
                                                                               final bool
                                                                               canLaunch = await canLaunchUrl(

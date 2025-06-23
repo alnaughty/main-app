@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
+import 'package:nomnom/app/extensions/string_ext.dart';
 import 'package:nomnom/app/mixins/color_palette.dart';
 import 'package:nomnom/providers/app_providers.dart';
 import 'package:nomnom/providers/orders_providers.dart';
@@ -30,26 +31,20 @@ class _OrderStatusCardState extends ConsumerState<OrderStatusCard>
         if (realtimeActiveOrders.length > 1) {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (context) => OrderStatusPage(),
-            ),
+            MaterialPageRoute(builder: (context) => OrderStatusPage()),
           );
         } else {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => TrackOrderPage(
-                id: realtimeActiveOrders.first.id,
-              ),
+              builder: (context) =>
+                  TrackOrderPage(id: realtimeActiveOrders.first.id),
             ),
           );
         }
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 12,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(10),
@@ -60,15 +55,15 @@ class _OrderStatusCardState extends ConsumerState<OrderStatusCard>
               realtimeActiveOrders.last.status == 0
                   ? "assets/images/waiting-for-resto.gif"
                   : realtimeActiveOrders.last.status == 1 ||
-                          realtimeActiveOrders.last.status == 11
-                      ? "assets/images/Preparing-Order.gif"
-                      : realtimeActiveOrders.last.status == 2 ||
-                              realtimeActiveOrders.last.status == 11
-                          ? "assets/images/Ready-for-pickup.gif"
-                          : realtimeActiveOrders.last.status == 4 ||
-                                  realtimeActiveOrders.last.status == 11
-                              ? "assets/images/Arrived.gif"
-                              : "assets/images/On-the-way.gif",
+                        realtimeActiveOrders.last.status == 11
+                  ? "assets/images/Preparing-Order.gif"
+                  : realtimeActiveOrders.last.status == 2 ||
+                        realtimeActiveOrders.last.status == 11
+                  ? "assets/images/Ready-for-pickup.gif"
+                  : realtimeActiveOrders.last.status == 4 ||
+                        realtimeActiveOrders.last.status == 11
+                  ? "assets/images/Arrived.gif"
+                  : "assets/images/On-the-way.gif",
               height: 90,
               width: (size.width - 80) * .3,
               fit: BoxFit.fitWidth,
@@ -93,11 +88,7 @@ class _OrderStatusCardState extends ConsumerState<OrderStatusCard>
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        Icons.access_time,
-                        color: orangePalette,
-                        size: 20,
-                      ),
+                      Icon(Icons.access_time, color: orangePalette, size: 20),
                       const Gap(10),
                       Expanded(
                         child: Column(
@@ -170,51 +161,45 @@ class _OrderStatusCardState extends ConsumerState<OrderStatusCard>
                                 "${area?.setting.storeAcceptanceWindow ?? 5} min",
                                 // "Waiting for store",
                                 style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w500,
-                                    height: 1),
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w500,
+                                  height: 1,
+                                ),
                               ),
                               Text(
                                 "Waiting for store to respond",
-                                style: TextStyle(
-                                  color: grey,
-                                  fontSize: 12,
-                                ),
-                              )
+                                style: TextStyle(color: grey, fontSize: 12),
+                              ),
                             } else if (realtimeActiveOrders.first.status ==
                                 1) ...{
                               Text(
                                 "${realtimeActiveOrders.first.prepTime?.difference(DateTime.now()).inMinutes} min",
                                 // "Waiting for store",
                                 style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w500,
-                                    height: 1),
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w500,
+                                  height: 1,
+                                ),
                               ),
                               Text(
                                 "Your order is being prepared",
-                                style: TextStyle(
-                                  color: grey,
-                                  fontSize: 12,
-                                ),
-                              )
+                                style: TextStyle(color: grey, fontSize: 12),
+                              ),
                             } else if (realtimeActiveOrders.first.status ==
                                 2) ...{
                               Text(
                                 "--- min",
                                 // "Waiting for store",
                                 style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w500,
-                                    height: 1),
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w500,
+                                  height: 1,
+                                ),
                               ),
                               Text(
                                 "Waiting for rider to arrive",
-                                style: TextStyle(
-                                  color: grey,
-                                  fontSize: 12,
-                                ),
-                              )
+                                style: TextStyle(color: grey, fontSize: 12),
+                              ),
                             } else if (realtimeActiveOrders.first.status ==
                                 3) ...{
                               Text(
@@ -223,87 +208,91 @@ class _OrderStatusCardState extends ConsumerState<OrderStatusCard>
                                     : "${realtimeActiveOrders.first.eta.ceil().toString()} min",
                                 // "Waiting for store",
                                 style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w500,
-                                    height: 1),
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w500,
+                                  height: 1,
+                                ),
                               ),
                               Text(
                                 "Estimated delivery",
-                                style: TextStyle(
-                                  color: grey,
-                                  fontSize: 12,
-                                ),
-                              )
+                                style: TextStyle(color: grey, fontSize: 12),
+                              ),
                             } else if (realtimeActiveOrders.first.status ==
                                 4) ...{
                               Text(
                                 "--",
                                 // "Waiting for store",
                                 style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w500,
-                                    height: 1),
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w500,
+                                  height: 1,
+                                ),
                               ),
                               Text(
                                 "Order is at your place",
-                                style: TextStyle(
-                                  color: grey,
-                                  fontSize: 12,
-                                ),
-                              )
+                                style: TextStyle(color: grey, fontSize: 12),
+                              ),
                             },
                             //  title: ,
                             //                                     subtitle:
                             //                                         "Estimated delivery",
                           ],
                         ),
-                      )
+                      ),
                     ],
                   ),
                   if (realtimeActiveOrders.first.rider != null) ...{
                     const Gap(5),
                     Row(
                       children: [
-                        Expanded(
-                          child: MaterialButton(
-                            height: 32,
-                            elevation: 0,
-                            color: orangePalette,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            onPressed: () async {
-                              final Uri uri = Uri(
+                        if (realtimeActiveOrders.first.rider!.phoneNumber !=
+                            null) ...{
+                          Expanded(
+                            child: MaterialButton(
+                              height: 32,
+                              elevation: 0,
+                              color: orangePalette,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              onPressed: () async {
+                                final Uri uri = Uri(
                                   scheme: 'tel',
                                   path: realtimeActiveOrders
-                                      .first.rider!.phoneNumber);
-                              final bool canLaunch = await canLaunchUrl(uri);
-                              if (canLaunch) {
-                                await launchUrl(uri);
-                              }
-                            },
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                // Icon(
-                                //   Icons.phone,
-                                //   color: Colors.white,
-                                //   size: 14,
-                                // ),
-                                // const Gap(6),
-                                Text(
-                                  "Call rider",
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w500,
+                                      .first
+                                      .rider!
+                                      .phoneNumber
+                                      ?.formatPhoneNumber(),
+                                );
+                                final bool canLaunch = await canLaunchUrl(uri);
+                                if (canLaunch) {
+                                  await launchUrl(uri);
+                                }
+                              },
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  // Icon(
+                                  //   Icons.phone,
+                                  //   color: Colors.white,
+                                  //   size: 14,
+                                  // ),
+                                  // const Gap(6),
+                                  Text(
+                                    "Call rider",
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
-                                )
-                              ],
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                        const Gap(5),
+                          const Gap(5),
+                        },
+
                         Expanded(
                           child: MaterialButton(
                             height: 32,
@@ -343,17 +332,17 @@ class _OrderStatusCardState extends ConsumerState<OrderStatusCard>
                                     color: orangePalette,
                                     fontWeight: FontWeight.w500,
                                   ),
-                                )
+                                ),
                               ],
                             ),
                           ),
                         ),
                       ],
-                    )
-                  }
+                    ),
+                  },
                 ],
               ),
-            )
+            ),
           ],
         ),
       ),

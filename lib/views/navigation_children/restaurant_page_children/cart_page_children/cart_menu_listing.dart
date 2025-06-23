@@ -307,7 +307,7 @@ class CartMenuListingState extends ConsumerState<CartMenuListing>
   }
 
   selectCart(UserAddress loc, CartModel cartModel) {
-    if (loc.cityID == cartModel.merchant.city.id) {
+    if (cartModel.merchant.city.mergedIds.contains(loc.cityID)) {
       selectedCartModel = cartModel;
       final double subtotal = calculateTotalSubtotal(cartModel);
 
@@ -343,30 +343,36 @@ class CartMenuListingState extends ConsumerState<CartMenuListing>
     // late bool isDeliveryDateTimeNow =
     //     deliveryTime.toDateTime().isSameDay(DateTime.now());
     // final result = ref.watch(futureCartProvider);
-    final riders = ref.watch(currentActiveRidersStateProvider);
+    final riders = ref.watch(currentActiveRiders);
     // ref.watch(futureCartProvider);
     final cartData = ref.watch(currentUserCartProvider).toList();
 
     if (cartData.length == 1 && selectedCartModel == null) {
-      if (loc != null && loc.cityID == cartData.first.merchant.city.id) {
+      if (loc != null &&
+          cartData.first.merchant.city.mergedIds.contains(loc.cityID)) {
         selectCart(loc, cartData.first);
-        // selectedCartModel = cartData.first;
-        // final double subtotal = calculateTotalSubtotal(cartData.first);
-        // // final double total = cal
-        // final double deliveryFee =
-        //     calculateDeliveryFee(store: cartData.first.merchant.coordinates);
-        // final f = DeliveryPricing(
-        //   totalItemMarkup: 0,
-        //   promoCode: "",
-        //   deliveryFee: deliveryFee,
-        //   promoDeduction: 0,
-        //   subtotal: subtotal,
-        //   total: subtotal + deliveryFee,
-        // );
-        // selectedPricing = f;
-        // next = getNextOperatingDay(selectedCartModel!.merchant);
-        // orderTime = determineOrderTime(selectedCartModel!.merchant);
+        print("${cartData.first.merchant.city.mergedIds.contains(loc.cityID)}");
       }
+      print("DAS");
+      // if (loc != null && loc.cityID == cartData.first.merchant.city.id) {
+      //   selectCart(loc, cartData.first);
+      //   // selectedCartModel = cartData.first;
+      //   // final double subtotal = calculateTotalSubtotal(cartData.first);
+      //   // // final double total = cal
+      //   // final double deliveryFee =
+      //   //     calculateDeliveryFee(store: cartData.first.merchant.coordinates);
+      //   // final f = DeliveryPricing(
+      //   //   totalItemMarkup: 0,
+      //   //   promoCode: "",
+      //   //   deliveryFee: deliveryFee,
+      //   //   promoDeduction: 0,
+      //   //   subtotal: subtotal,
+      //   //   total: subtotal + deliveryFee,
+      //   // );
+      //   // selectedPricing = f;
+      //   // next = getNextOperatingDay(selectedCartModel!.merchant);
+      //   // orderTime = determineOrderTime(selectedCartModel!.merchant);
+      // }
     } else if (cartData.isEmpty) {
       selectedPricing = null;
       selectedCartModel = null;
@@ -674,7 +680,9 @@ class CartMenuListingState extends ConsumerState<CartMenuListing>
                               "Please enable location to calculate estimated delivery",
                           removeButton:
                               cartData.length == 1 ||
-                              model.merchant.city.id != loc?.cityID,
+                              !model.merchant.city.mergedIds.contains(
+                                loc?.cityID,
+                              ),
                           currentState: selectedCartModel == model,
                           callback: (bool f) async {
                             // final bool isGranted =
@@ -686,7 +694,9 @@ class CartMenuListingState extends ConsumerState<CartMenuListing>
                                     "Please select address to calculate estimated delivery",
                               );
                               return;
-                            } else if (loc.cityID != model.merchant.city.id) {
+                            } else if (!model.merchant.city.mergedIds.contains(
+                              loc.cityID,
+                            )) {
                               await showGeneralDialog(
                                 context: context,
                                 barrierColor: Colors.black12,
@@ -904,7 +914,7 @@ class CartMenuListingState extends ConsumerState<CartMenuListing>
                                                         if (e
                                                             .options
                                                             .isNotEmpty) {
-                                                          return "${e.name}: ${e.options.map((x) => x.name)}";
+                                                          return "${e.name}: ${e.options.map((x) => "${x.name}${x.suboption != null ? "-${x.suboption!.name}" : ""}")}";
                                                         }
                                                         return '';
                                                       })
@@ -1469,72 +1479,99 @@ class CartMenuListingState extends ConsumerState<CartMenuListing>
                   //     ),
                   //   )
                   // },
-                  if (riders.isEmpty) ...{
-                    Text(
-                      "Sorry, there are currently no active rider(s) in your area.",
-                      textAlign: TextAlign.justify,
-                      style: TextStyle(
-                        color: red.darken(),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  },
-                  const Gap(10),
-                  if (next != null && orderTime != null) ...{
-                    if (orderTime! > 0) ...{
-                      checkoutButton(
-                        isenabled: riders.isNotEmpty,
-                        delDate: orderTime == 2
-                            ? next! > 1
-                                  ? DateTime.now().add(
-                                      getNextOperatingDay(
-                                        selectedCartModel!.merchant,
-                                      ).days,
-                                    )
-                                  : DateTime.now().add(1.days)
-                            : selectedCartModel!
-                                  .merchant
-                                  .currentSchedule
-                                  .startTime
-                                  .toTimeOfDay
-                                  .toDateTime(),
-                        delTime: orderTime == 2
-                            ? next! > 1
-                                  ? DateTime.now()
-                                        .add(
-                                          getNextOperatingDay(
-                                            selectedCartModel!.merchant,
-                                          ).days,
-                                        )
-                                        .toTimeOfDay()
-                                  : DateTime.now().add(1.days).toTimeOfDay()
-                            : selectedCartModel!
-                                  .merchant
-                                  .currentSchedule
-                                  .startTime
-                                  .toTimeOfDay,
-                        forPreOrder: true,
-                        containsPreOrderItem:
-                            !isPreorder &&
-                            selectedCartModel!.items
-                                .map((e) => e.orderType.id)
-                                .contains(2),
-                      ),
-                    } else ...{
-                      checkoutButton(
-                        isenabled: riders.isNotEmpty,
-                        delDate: deliveryDate,
-                        delTime: deliveryTime,
-                        forPreOrder: isPreorder,
-                        containsPreOrderItem:
-                            !isPreorder &&
-                            selectedCartModel!.items
-                                .map((e) => e.orderType.id)
-                                .contains(2),
-                      ),
+                  riders.when(
+                    data: (riderData) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (riderData.isEmpty) ...{
+                            Text(
+                              "Sorry, there are currently no active rider(s) in your area.",
+                              textAlign: TextAlign.justify,
+                              style: TextStyle(
+                                color: red.darken(),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          },
+                          const Gap(10),
+                          if (next != null && orderTime != null) ...{
+                            if (orderTime! > 0) ...{
+                              checkoutButton(
+                                isenabled: riderData.isNotEmpty,
+                                delDate: orderTime == 2
+                                    ? next! > 1
+                                          ? DateTime.now().add(
+                                              getNextOperatingDay(
+                                                selectedCartModel!.merchant,
+                                              ).days,
+                                            )
+                                          : DateTime.now().add(1.days)
+                                    : selectedCartModel!
+                                          .merchant
+                                          .currentSchedule
+                                          .startTime
+                                          .toTimeOfDay
+                                          .toDateTime(),
+                                delTime: orderTime == 2
+                                    ? next! > 1
+                                          ? DateTime.now()
+                                                .add(
+                                                  getNextOperatingDay(
+                                                    selectedCartModel!.merchant,
+                                                  ).days,
+                                                )
+                                                .toTimeOfDay()
+                                          : DateTime.now()
+                                                .add(1.days)
+                                                .toTimeOfDay()
+                                    : selectedCartModel!
+                                          .merchant
+                                          .currentSchedule
+                                          .startTime
+                                          .toTimeOfDay,
+                                forPreOrder: true,
+                                containsPreOrderItem:
+                                    !isPreorder &&
+                                    selectedCartModel!.items
+                                        .map((e) => e.orderType.id)
+                                        .contains(2),
+                              ),
+                            } else ...{
+                              checkoutButton(
+                                isenabled: riderData.isNotEmpty,
+                                delDate: deliveryDate,
+                                delTime: deliveryTime,
+                                forPreOrder: isPreorder,
+                                containsPreOrderItem:
+                                    !isPreorder &&
+                                    selectedCartModel!.items
+                                        .map((e) => e.orderType.id)
+                                        .contains(2),
+                              ),
+                            },
+                          },
+
+                          // if (riderData.isEmpty) ...{
+                          // Text(
+                          //   "Sorry, there are currently no active rider(s) in your area.",
+                          //   textAlign: TextAlign.justify,
+                          //   style: TextStyle(
+                          //     color: red.darken(),
+                          //     fontSize: 13,
+                          //     fontWeight: FontWeight.w600,
+                          //   ),
+                          // ),
+                        ],
+                      );
                     },
-                  },
+                    error: (error, s) {
+                      print("$error $s");
+                      return Container();
+                    },
+                    loading: () => Container(),
+                  ),
                 ],
               ),
             ),

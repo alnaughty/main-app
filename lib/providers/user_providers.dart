@@ -41,29 +41,28 @@ final StateProvider<int?> defaultAddressIdProvider = StateProvider<int?>(
   (ref) => null,
 );
 // final selectedLocationProvider = StateProvider<UserAddress?>((ref) => null);
-final currentActiveRiders = FutureProvider<List<FireActiveSchedule>>((
-  ref,
-) async {
-  final address = ref.read(currentLocationProvider);
-  if (address == null) {
-    // Fluttertoast.showToast(msg: "Please enable your location");
-    throw "Address not set.";
-  }
-  // String val;
-  final res = await _api.getCityByName(address.city.toLowerCase());
-  // final val = await _api.getCityByName(address.city.toLowerCase());
-  // if (val == null) {
-  //   return [];
-  // }
-  ref.read(currentCityProvider.notifier).update((r) => res);
-  final result = await _supp.getActiveRiders(
-    cityID: res?.id,
-    cityName: address.city.toLowerCase(),
-  );
+final currentActiveRiders =
+    FutureProvider.autoDispose<List<FireActiveSchedule>>((ref) async {
+      final address = ref.read(currentLocationProvider);
+      if (address == null) {
+        // Fluttertoast.showToast(msg: "Please enable your location");
+        throw "Address not set";
+      }
+      // String val;
+      final res = await _api.getCityByName(address.city.toLowerCase());
+      print("rider result : ${res!.id}");
+      // final val = await _api.getCityByName(address.city.toLowerCase());
+      // if (val == null) {
+      //   return [];
+      // }
+      ref.read(currentCityProvider.notifier).update((r) => res);
+      final result = await _supp.getActiveRiders(cityID: res.id);
 
-  ref.read(currentActiveRidersStateProvider.notifier).update((r) => result);
-  return result;
-});
+      print("RIDER RESULT : $result");
+
+      ref.read(currentActiveRidersStateProvider.notifier).update((r) => result);
+      return result;
+    });
 final currentActiveRidersStateProvider =
     StateProvider<List<FireActiveSchedule>>((ref) => []);
 

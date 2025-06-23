@@ -5,6 +5,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:nomnom/app/extensions/date_ext.dart';
+import 'package:nomnom/app/widgets/platform_online_payment_button.dart';
+import 'package:nomnom/models/app_remote_config.dart';
 import 'package:nomnom/models/cart/cart_item.dart';
 import 'package:nomnom/models/cart/cart_model.dart';
 import 'package:nomnom/models/cart/order_model.dart';
@@ -26,6 +28,9 @@ class FirebaseFirestoreSupport {
     'rider-location',
   );
   final orderCollection = FirebaseFirestore.instance.collection('order-data');
+  final remoteConfigCollection = FirebaseFirestore.instance.collection(
+    'app_remote_config',
+  );
   final activeRidersCollection = FirebaseFirestore.instance.collection(
     'rider-activated-schedule',
   );
@@ -69,7 +74,8 @@ class FirebaseFirestoreSupport {
         return [];
       } else {
         return snapshot.docs
-            .map((doc) => FireActiveSchedule.fromFirestore(doc.data()))
+            .where((doc) => int.tryParse(doc.id) != null)
+            .map((doc) => FireActiveSchedule.fromFirestore(doc.data(), doc.id))
             .toList()
             .where(
               (e) =>
@@ -87,29 +93,32 @@ class FirebaseFirestoreSupport {
   }
 
   Future<List<FireActiveSchedule>> getActiveRiders({
-    int? cityID,
-    required String cityName,
+    required int cityID,
   }) async {
     final riderSnapshot = await activeRidersCollection.get();
     List<FireActiveSchedule> riders = riderSnapshot.docs
+        .where((doc) => int.tryParse(doc.id) != null)
         .map((doc) {
-          return FireActiveSchedule.fromFirestore(doc.data());
+          print("CITY ID: $cityID");
+          return FireActiveSchedule.fromFirestore(doc.data(), doc.id);
         })
         .toList()
         .where((e) {
-          if (cityID != null) {
-            return e.cityID == cityID;
-          } else {
-            return e.city
-                    .replaceFirst(RegExp(r'\b(sta)\.?'), "santa")
-                    .toLowerCase() ==
-                (cityName.replaceFirst(
-                  RegExp(r'\b(sta)\.?'),
-                  "santa",
-                )).toLowerCase();
-          }
+          return e.mergedCityIds.contains(cityID);
+          // if (cityID != null) {
+
+          // } else {
+          //   return e.city
+          //           .replaceFirst(RegExp(r'\b(sta)\.?'), "santa")
+          //           .toLowerCase() ==
+          //       (cityName.replaceFirst(
+          //         RegExp(r'\b(sta)\.?'),
+          //         "santa",
+          //       )).toLowerCase();
+          // }
         })
         .toList();
+    print("ASD: $riders");
     return riders;
   }
 
@@ -340,6 +349,55 @@ class FirebaseFirestoreSupport {
     });
   }
 
+  Future<void> updateOnlinePayment({
+    required String refcode,
+    required String txID,
+    required String eID,
+    required double additionalcharge,
+  }) async {
+    try {
+      print("ONLINE PAYMENT REFERENCE: $refcode");
+      await orderCollection.doc(refcode).update({
+        "payment": {
+          "payment_method": "Online Payment",
+          "is_paid": true,
+          "transaction_id": txID,
+          "external_id": eID,
+          "additional_charge": additionalcharge,
+        },
+        "status": 0,
+      });
+    } on FirebaseException catch (e, s) {
+      print('Firestore error: ${e.message} $s');
+      rethrow;
+    } catch (e, s) {
+      print('Unknown error: $e $s');
+      rethrow;
+    }
+  }
+
+  // if (online != null) ...{
+  //           "transaction_id": online.txID,
+  //           "external_id": online.externalID,
+  //           "additional_charge": online.additionalCharge,
+  //         },
+  // Future<void> updateOnlinePayment({
+  //   required String refcode,
+  //   required String txID,
+  //   required String eID,
+  //   required double additionalcharge,
+  // }) async {
+  //   await orderCollection.doc(refcode).update({
+  //     "payment": {
+  //       "payment_method": "Online Payment",
+  //       "is_paid": true,
+  //       "transaction_id": txID,
+  //       "external_id": eID,
+  //       "additional_charge": additionalcharge,
+  //     },
+  //   });
+  // }
+
   Future<void> updateStatus({
     required String refcode,
     required int status,
@@ -365,6 +423,16 @@ class FirebaseFirestoreSupport {
   //         .set(data);
   //   }
   // }
+  Future<AppRemoteConfig> getRemoteConfig() async {
+    try {
+      final remoteData = await remoteConfigCollection.doc('remote').get();
+      return AppRemoteConfig.fromFirestore(
+        remoteData.data() as Map<String, dynamic>,
+      );
+    } catch (e, s) {
+      return AppRemoteConfig.def;
+    }
+  }
 
   Future<String> uploadPhoto(File file, String fileName, String refCode) async {
     // Reference to Firebase Storage
@@ -447,7 +515,10 @@ class FirebaseFirestoreSupport {
     OrderModel order,
     int eta,
     bool isFriendPay,
+
     int uid, {
+    required String refCode,
+    int? customStatus,
     required Merchant merchant,
     required String items,
     required List<int> riderIds,
@@ -457,6 +528,7 @@ class FirebaseFirestoreSupport {
     required int nomnomCoins,
     required AreaSetting settings,
     OnlinePaymentData? online,
+    required PaymentData paymentData,
   }) async {
     final TimeOfDay delTime = order.deliveryDate.toTimeOfDay();
     final List<String> unavialbleList = [
@@ -484,10 +556,8 @@ class FirebaseFirestoreSupport {
       'is_pre_order': order.isPreorder,
       "is_pick_up": order.isPickUp,
       "payment": {
-        "payment_method": online == null
-            ? "Cash On Delivery"
-            : "Online Payment",
-        "is_paid": online != null,
+        "payment_method": paymentData.paymentMethod,
+        "is_paid": paymentData.isPaid,
         if (online != null) ...{
           "transaction_id": online.txID,
           "external_id": online.externalID,
@@ -497,7 +567,7 @@ class FirebaseFirestoreSupport {
 
       "id": order.id,
       'reference': order.reference,
-      "status": order.status,
+      "status": customStatus ?? order.status,
       'is_pay_friend': isFriendPay,
       "eta": eta,
       //
@@ -505,7 +575,7 @@ class FirebaseFirestoreSupport {
         "id": unavialbleList.indexOf(order.note),
         "string": order.note,
       },
-      'timestamp': DateTime.now(),
+      'timestamp': DateTime.now().toLocal(),
       'recipient': {
         "name": "${order.recipientFirstname} ${order.recipientLastname}",
         "contact_number": order.mobileNumber,
@@ -527,7 +597,7 @@ class FirebaseFirestoreSupport {
       },
     };
     await orderCollection
-        .doc(order.reference)
+        .doc(refCode)
         .set(data, SetOptions(merge: true))
         .onError((error, s) {});
   }

@@ -6,6 +6,12 @@ import 'package:nomnom/app/extensions/string_ext.dart';
 import 'package:nomnom/app/mixins/color_palette.dart';
 import 'package:nomnom/views/navigation_children/restaurant_page_children/cart_page_children/checkout_page_children/online_payment_page.dart';
 
+class PaymentData {
+  final bool isPaid;
+  final String paymentMethod;
+  const PaymentData({required this.isPaid, required this.paymentMethod});
+}
+
 class PlatformOnlinePaymentButton extends StatefulWidget {
   const PlatformOnlinePaymentButton({
     super.key,
@@ -13,6 +19,7 @@ class PlatformOnlinePaymentButton extends StatefulWidget {
     required this.onSuccess,
     required this.userID,
     required this.reshow,
+    required this.hasCheckout,
     required this.total,
   });
   final int userID;
@@ -20,6 +27,7 @@ class PlatformOnlinePaymentButton extends StatefulWidget {
   final Function(String, String) onSuccess;
   final double total;
   final VoidCallback reshow;
+  final Future<bool> Function() hasCheckout;
 
   @override
   State<PlatformOnlinePaymentButton> createState() =>
@@ -31,8 +39,8 @@ class _PlatformOnlinePaymentButtonState
   late final externalID =
       "nomnom-${widget.userID}-${DateTime.now().microsecondsSinceEpoch}";
   final String _apiKey =
-      "xnd_production_YcS0n0hXkJRTsSh7KRsNhD47HqCKFnEX5MQKjOaBPUtWItwiObaCPPgSWdxE4q";
-  // "xnd_development_dWK4CO8zY41fw36Yg9snUpx4nOlY4wCLI1gwe0vD9mTTsEAdSLqhpM58ve7"; //secret_key
+      // "xnd_production_YcS0n0hXkJRTsSh7KRsNhD47HqCKFnEX5MQKjOaBPUtWItwiObaCPPgSWdxE4q";
+      "xnd_development_dWK4CO8zY41fw36Yg9snUpx4nOlY4wCLI1gwe0vD9mTTsEAdSLqhpM58ve7"; //secret_key
 
   Future<void> xenditCreateLink() async {
     try {
@@ -100,6 +108,8 @@ class _PlatformOnlinePaymentButtonState
         if (!r) {
           return;
         }
+        final bool checkoutPassed = await widget.hasCheckout();
+        if (!checkoutPassed) return;
         await getPaymentMethods();
         // final result = await payClient.showPaymentSelector(
         //   Platform.isAndroid

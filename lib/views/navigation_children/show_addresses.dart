@@ -296,18 +296,15 @@ class _ShowAddressesState extends ConsumerState<ShowAddresses>
                           disableDefault: true,
                           userCurrent: true,
                           onSubmit: () {},
-                          createdAddress: (address) {
+                          createdAddress: (address) async {
                             ref
                                 .read(defaultAddressIdProvider.notifier)
                                 .update((r) => address.id);
                             ref
                                 .read(currentLocationProvider.notifier)
                                 .update((state) => address);
-                            _firebase
-                                .getActiveRiders(
-                                  cityName: address.city,
-                                  cityID: address.cityID,
-                                )
+                            await _firebase
+                                .getActiveRiders(cityID: address.cityID)
                                 .then((v) {
                                   ref
                                       .read(
@@ -364,10 +361,7 @@ class _ShowAddressesState extends ConsumerState<ShowAddresses>
                                 .read(currentLocationProvider.notifier)
                                 .update((state) => address);
                             _firebase
-                                .getActiveRiders(
-                                  cityName: address.city,
-                                  cityID: address.cityID,
-                                )
+                                .getActiveRiders(cityID: address.cityID)
                                 .then((v) {
                                   ref
                                       .read(
@@ -435,8 +429,9 @@ class _ShowAddressesState extends ConsumerState<ShowAddresses>
                 spacing: 5,
                 children: addresses
                     .map(
-                      (address) => GestureDetector(
-                        onTap: () {
+                      (address) => MaterialButton(
+                        padding: const EdgeInsets.all(0),
+                        onPressed: () {
                           ref
                               .read(currentLocationProvider.notifier)
                               .update((r) => address);

@@ -50,7 +50,8 @@ extension TAKER on List<RiderFirestore> {
     var dLat = _toRadians(lat2 - lat1);
     var dLon = _toRadians(lon2 - lon1);
 
-    var a = sin(dLat / 2) * sin(dLat / 2) +
+    var a =
+        sin(dLat / 2) * sin(dLat / 2) +
         cos(_toRadians(lat1)) *
             cos(_toRadians(lat2)) *
             sin(dLon / 2) *
@@ -64,11 +65,15 @@ extension TAKER on List<RiderFirestore> {
     return degree * (pi / 180.0);
   }
 
-  Future<List<RiderOpinion>> getTop3({required GeoPoint storePoint}) async {
+  List<RiderOpinion> getTop3({required GeoPoint storePoint}) {
     // Calculate the distance for each rider and sort them
     var sortedRiders = map((rider) {
-      var distance = _haversine(storePoint.latitude, storePoint.longitude,
-          rider.coordinates.latitude, rider.coordinates.longitude);
+      var distance = _haversine(
+        storePoint.latitude,
+        storePoint.longitude,
+        rider.coordinates.latitude,
+        rider.coordinates.longitude,
+      );
       // {'rider': rider, 'distance': distance}
       return RiderOpinion(distance: distance, riderId: rider.riderId);
     }).toList();

@@ -11,11 +11,7 @@ class SelectedSubOption {
     required this.price,
   });
 
-  SelectedSubOption copyWith({
-    int? id,
-    double? price,
-    String? name,
-  }) {
+  SelectedSubOption copyWith({int? id, double? price, String? name}) {
     return SelectedSubOption(
       id: id ?? this.id,
       price: price ?? this.price,
@@ -41,19 +37,20 @@ class SelectedSubOption {
   int get hashCode => id.hashCode ^ name.hashCode ^ price.hashCode;
 
   factory SelectedSubOption.fromJson(Map<String, dynamic> json) {
+    print("BASE PRICE : ${json['base_price']}");
     return SelectedSubOption(
       id: json['id'],
-      price: json['price'].toDouble(),
+      price: double.parse(json['price'].toString()) == 0
+          ? json['base_price'] == null
+                ? 0
+                : double.parse(json['base_price'].toString())
+          : double.parse(json['price'].toString()),
       name: json['name'],
     );
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'price': price,
-      'name': name,
-    };
+    return {'id': id, 'price': price, 'name': name};
   }
 
   String jsonEncoded() => jsonEncode(toJson());

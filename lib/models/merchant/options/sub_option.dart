@@ -22,7 +22,9 @@ class SubOption {
       id: json['id'],
       mainOptionId: json['main_option_id'],
       name: json['name'],
-      price: json['price'].toDouble(),
+      price: double.parse(json['price'].toString()) == 0
+          ? json['base_price'].toDouble()
+          : json['price'].toDouble(),
       availability: json['availability'],
       createdAt: DateTime.parse(json['created_at']),
       updatedAt: DateTime.parse(json['updated_at']),

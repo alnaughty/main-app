@@ -248,7 +248,7 @@ class _MenuDetailsState extends ConsumerState<MenuDetails> with ColorPalette {
       if (_kFormVariation.currentState != null) {
         final bool isValid =
             (_kFormVariation.currentState?.validate() ?? true) &&
-            _kForm.currentState!.validate();
+            (_kForm.currentState?.validate() ?? true);
         if (!isValid) {
           return;
         }

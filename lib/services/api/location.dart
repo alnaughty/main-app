@@ -76,13 +76,27 @@ class CityBrgyLocationModel {
 class CityLocationModel {
   final int id, stateID;
   final String name;
+  final List<int> mergeOn;
   const CityLocationModel({
     required this.id,
     required this.name,
     required this.stateID,
+    required this.mergeOn,
   });
   factory CityLocationModel.fromJson(Map<String, dynamic> json) =>
       CityLocationModel(
+        mergeOn: json['merge_on'] == null
+            ? [int.parse(json['id'].toString())]
+            : json['merge_on']
+                  .toString()
+                  .replaceAll(
+                    RegExp(r'[\[\]\s]'),
+                    '',
+                  ) // Removes [, ], and spaces
+                  .split(',')
+                  .where((e) => e.isNotEmpty) // Avoid empty strings
+                  .map((e) => int.parse(e))
+                  .toList(),
         name: json['name'].toString().pascalToNormal(),
         id: json['id'],
         stateID: json['map_state_id'],
