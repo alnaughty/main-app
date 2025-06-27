@@ -91,17 +91,18 @@ class OrderItem {
       isAvailable: json['is_available'],
       isAmount: json['is_amount'],
       isPercent: json['is_percent'],
-      price: double.parse(json['price'].toString()) == 0
-          ? json['base_price'].toDouble()
-          : json['price'].toDouble(),
-      rate: json['rate'].toDouble(),
-      basePrice: json['base_price'].toDouble(),
+      price:
+          double.tryParse(json['base_price'].toString()) ??
+          double.tryParse(json['price'].toString()) ??
+          0,
+      rate: double.parse(json['rate'].toString()),
+      basePrice: double.parse(json['base_price'].toString()),
       unit: json['unit'] ?? "",
       quantity: json['quantity'],
       createdAt: DateTime.parse(json['created_at']),
       updatedAt: DateTime.parse(json['updated_at']),
       orderTypeValue: json['order_type_value'],
-      amount: json['amount'].toDouble(),
+      amount: double.parse(json['amount'].toString()),
       specialInstructions: json['special_instructions'],
       addons: (json['addons'] as List)
           .map((addon) => Addon.fromJson(addon))
@@ -254,18 +255,18 @@ class MenuItem {
       id: json['id'],
       pid: json['pid'],
       name: json['name'],
-      rate: json['rate'].toDouble(),
+      rate: double.parse(json['rate'].toString()),
       type: json['type'],
       unit: json["unit"] ?? "",
       price: double.parse(json['price'].toString()) == 0
-          ? json['base_price'].toDouble()
-          : json['price'].toDouble(),
+          ? double.parse(json['base_price'].toString())
+          : double.parse(json['price'].toString()),
       sizeId: json['size_id'],
       isAmount: json['is_amount'],
       photoUrl:
           json['photo_url'] ??
           "https://back.nomnomdelivery.com/images/no_image_placeholder.jpg",
-      basePrice: json['base_price'].toDouble(),
+      basePrice: double.parse(json['base_price'].toString()),
       createdAt: DateTime.parse(json['created_at']),
       isPercent: json['is_percent'],
       isPopular: json['is_popular'] == 1,
@@ -336,7 +337,7 @@ class Addon {
           ? null
           : MenuItem.fromJson(json['product']),
       quantity: json['quantity'],
-      totalPrice: json['total_price'].toDouble(),
+      totalPrice: double.parse(json['total_price'].toString()),
       menuItemId: json['menu_item_id'],
     );
   }

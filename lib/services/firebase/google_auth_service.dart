@@ -32,7 +32,6 @@ class GoogleAuthService {
         final firebaseUser = authResult.user;
         // firebaseUser.delete();
         return firebaseUser;
-        return null;
       }
       return null;
     } on FirebaseAuthException catch (e) {

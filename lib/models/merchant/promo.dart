@@ -107,10 +107,11 @@ class PromoModel {
       startDate: DateTime.parse(json['start_date']),
       endDate: DateTime.parse(json['end_date']),
       barangay: json['barangay'],
-      minimumOrderAmount: json['minimum_order_amount'].toDouble(),
-      price: double.parse(json['price'].toString()) == 0
-          ? json['base_price'].toDouble()
-          : json['price'].toDouble(),
+      minimumOrderAmount: double.parse(json['minimum_order_amount'].toString()),
+      price:
+          double.tryParse(json['base_price'].toString()) ??
+          double.tryParse(json['price'].toString()) ??
+          0,
       costPoints: json['cost_points'],
       photo: json['photo'],
       address: json['address'],
@@ -128,7 +129,7 @@ class PromoModel {
       region: json['region'],
       startTime: json['start_time'],
       state: json['state'],
-      value: json['value'].toDouble(),
+      value: double.parse(json['value'].toString()),
       valueType: json['value_type'],
       createdAt: json['created_at'],
       updatedAt: json['updated_at'],

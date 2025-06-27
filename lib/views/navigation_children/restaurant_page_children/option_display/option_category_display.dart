@@ -394,7 +394,7 @@ class _OptionCategoryDisplayState extends State<_OptionCategoryDisplay>
   @override
   Widget build(BuildContext context) {
     final double optionHeight = 125;
-
+    widget.model.options.sort((a, b) => a.price.compareTo(b.price));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -432,7 +432,6 @@ class _OptionCategoryDisplayState extends State<_OptionCategoryDisplay>
             itemBuilder: (_, i) {
               final NeoOption opt = widget.model.options[i];
               final bool isAdded = selectedOptions.any((e) => e.id == opt.id);
-
               return Column(
                 children: [
                   GestureDetector(

@@ -11,15 +11,15 @@ class Rating {
 
   factory Rating.fromJson(Map<String, dynamic> json) {
     return Rating(
-      averageRating: json['average_rating'].toDouble(),
+      averageRating: double.parse(json['average_rating'].toString()),
       count: json['count'],
       feedbacks: json['feedbacks'],
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'average_rating': averageRating,
-        'count': count,
-        'feedbacks': feedbacks,
-      };
+    'average_rating': averageRating,
+    'count': count,
+    'feedbacks': feedbacks,
+  };
 }

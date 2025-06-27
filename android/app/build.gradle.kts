@@ -36,8 +36,8 @@ android {
         // For more information, see: https://flutter.dev/to/review-gradle-config.
          minSdk = 34
         targetSdk = 35
-        versionCode = 37
-        versionName = "0.3.7"
+        versionCode = 39
+        versionName = "0.3.9"
     }
     signingConfigs {
         create("release") {

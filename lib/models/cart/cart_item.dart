@@ -66,7 +66,7 @@ class CartItem {
       quantity: json['quantity'],
       quantityLimit: json['quantityLimit'],
       isAvailable: json['is_available'] == 1,
-      subtotal: json['subtotal'].toDouble(),
+      subtotal: double.parse(json['subtotal'].toString()),
       description: '',
     );
   }
@@ -136,7 +136,7 @@ class CartItem {
   //     quantity: json['quantity'],
   //     quantityLimit: json['quantity_limit'],
   //     isAvailable: json['is_available'] == 1,
-  //     subtotal: json['price'].toDouble(),
+  //     subtotal: double.parse(json['price'].toString()),
   //   );
   // }
   @override

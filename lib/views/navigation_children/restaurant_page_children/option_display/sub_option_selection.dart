@@ -22,7 +22,7 @@ class SubOptionSelection extends ConsumerStatefulWidget {
 class _SubOptionSelectionState extends ConsumerState<SubOptionSelection> {
   @override
   Widget build(BuildContext context) {
-    // widget.choices.sort((a, b) => a.price.compareTo(b.price));
+    widget.choices.sort((a, b) => a.price.compareTo(b.price));
     return Container(
       width: double.maxFinite,
       decoration: BoxDecoration(

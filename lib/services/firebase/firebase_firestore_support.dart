@@ -77,16 +77,18 @@ class FirebaseFirestoreSupport {
             .where((doc) => int.tryParse(doc.id) != null)
             .map((doc) => FireActiveSchedule.fromFirestore(doc.data(), doc.id))
             .toList()
-            .where(
-              (e) =>
+            .where((e) {
+              final bool okCity =
                   e.city
                       .replaceFirst(RegExp(r'\b(sta)\.?'), "santa")
                       .toLowerCase() ==
                   (cityName.replaceFirst(
                     RegExp(r'\b(sta)\.?'),
                     "santa",
-                  )).toLowerCase(),
-            )
+                  )).toLowerCase();
+
+              return okCity && e.date.isSameDay(DateTime.now());
+            })
             .toList();
       }
     });
@@ -104,7 +106,8 @@ class FirebaseFirestoreSupport {
         })
         .toList()
         .where((e) {
-          return e.mergedCityIds.contains(cityID);
+          return e.mergedCityIds.contains(cityID) &&
+              e.date.isSameDay(DateTime.now());
           // if (cityID != null) {
 
           // } else {
@@ -570,6 +573,7 @@ class FirebaseFirestoreSupport {
       "status": customStatus ?? order.status,
       'is_pay_friend': isFriendPay,
       "eta": eta,
+      "rider_rejections": 0,
       //
       "item_unavailable_action": {
         "id": unavialbleList.indexOf(order.note),

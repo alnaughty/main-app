@@ -7,4 +7,9 @@ extension Checker on DateTime {
   TimeOfDay toTimeOfDay() {
     return TimeOfDay.fromDateTime(this);
   }
+
+  bool isCurrentTimeWithinRange(DateTime startTime, DateTime endTime) {
+    DateTime now = this;
+    return now.isAfter(startTime) && now.isBefore(endTime);
+  }
 }

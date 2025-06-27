@@ -184,6 +184,7 @@ class StoreApi extends Network {
       }
       return null;
     } catch (e, s) {
+      print("ERROR : $e $s");
       return null;
     }
   }

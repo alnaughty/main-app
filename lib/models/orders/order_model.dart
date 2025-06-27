@@ -156,16 +156,16 @@ class OrderState {
       points: json['points'],
       isForFriend: json['is_for_friend'] == 1,
       price: double.parse(json['price'].toString()) == 0
-          ? json['base_price'].toDouble()
-          : json['price'].toDouble(),
-      subtotal: json['subtotal'].toDouble(),
-      vat: json['vat'].toDouble(),
-      vatRate: json['vat_rate'].toDouble(),
-      discount: json['discount'].toDouble(),
-      total: json['total'].toDouble(),
+          ? double.parse(json['base_price'].toString())
+          : double.parse(json['price'].toString()),
+      subtotal: double.parse(json['subtotal'].toString()),
+      vat: double.parse(json['vat'].toString()),
+      vatRate: double.parse(json['vat_rate'].toString()),
+      discount: double.parse(json['discount'].toString()),
+      total: double.parse(json['total'].toString()),
       createdAt: DateTime.parse(json['created_at']),
       updatedAt: DateTime.parse(json['updated_at']),
-      deliveryFee: json['delivery_fee'].toDouble(),
+      deliveryFee: double.parse(json['delivery_fee'].toString()),
       reference: json['reference'],
       number: json['number'],
       promoCode: json['promo_code'],
@@ -174,7 +174,7 @@ class OrderState {
       reasonCode: json['reason_code'],
       reason: json['reason'],
       isPickUp: json['is_pick_up'] == 1,
-      penaltiesAmount: json['penalties_amount'].toDouble(),
+      penaltiesAmount: double.parse(json['penalties_amount'].toString()),
       candidateId: json['candidate_id'],
       assignmentDatetime: json['assignment_datetime'] != null
           ? DateTime.parse(json['assignment_datetime'])

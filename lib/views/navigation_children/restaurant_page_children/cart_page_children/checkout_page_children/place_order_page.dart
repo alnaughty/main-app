@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -417,6 +419,126 @@ class PlaceOrderPageState extends ConsumerState<PlaceOrderPage>
   }
 
   UserAddress? selectedLocation;
+  Future<bool> checkIfStoreIsOpen() async {
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('store-schedule')
+          .doc(widget.data.cart.merchant.id.toString())
+          .get();
+
+      if (!doc.exists) return false;
+
+      final data = doc.data();
+
+      if (data == null) return false;
+      final maxPrepTime = widget.data.cart.items
+          .map((e) => e.prepTime)
+          .reduce(max);
+      final schedule = data['current_schedule'] as Map<String, dynamic>? ?? {};
+      final override = data['override_status'] as String?;
+      if (override == "open") return true;
+      if (override == "closed") {
+        Fluttertoast.showToast(
+          msg:
+              "${widget.data.cart.merchant.name.capitalizeWords()} is already closed",
+          gravity: ToastGravity.CENTER,
+          toastLength: Toast.LENGTH_LONG,
+        );
+        return false;
+      }
+      final DateTime prepReadyTime = DateTime.now().add(
+        Duration(minutes: maxPrepTime),
+      );
+      final String closeTimeStr = schedule['close'] ?? "00:00:00";
+      final String? dateStr = schedule['date'];
+      if (dateStr == null) return false;
+
+      final closeParts = closeTimeStr.split(':').map(int.parse).toList();
+      final DateTime date = DateTime.parse(dateStr);
+      final closeTime = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        closeParts[0],
+        closeParts[1],
+      );
+      if (prepReadyTime.isAfter(closeTime)) {
+        Fluttertoast.showToast(
+          msg: "Max preparation time is beyond store closing hours.",
+          gravity: ToastGravity.CENTER,
+          toastLength: Toast.LENGTH_LONG,
+        );
+        return false;
+      }
+
+      final now = DateTime.now();
+
+      final bool state = _computeStoreOpenStatus(
+        overrideStatus: override,
+        schedule: schedule,
+        now: now,
+      );
+      if (!state) {
+        Fluttertoast.showToast(
+          msg:
+              "${widget.data.cart.merchant.name.capitalizeWords()} is already closed",
+          gravity: ToastGravity.CENTER,
+          toastLength: Toast.LENGTH_LONG,
+        );
+      }
+      return state;
+    } catch (e, s) {
+      return false;
+    }
+  }
+
+  bool _computeStoreOpenStatus({
+    required String? overrideStatus,
+    required Map schedule,
+    required DateTime now,
+  }) {
+    // Handle override first
+    if (overrideStatus == "open") return true;
+    if (overrideStatus == "closed") return false;
+
+    final String openTimeStr = schedule['open'] ?? "00:00:00";
+    final String closeTimeStr = schedule['close'] ?? "00:00:00";
+    final String? dateStr = schedule['date'];
+
+    if (dateStr == null) return false; // no valid date
+
+    try {
+      final DateTime date = DateTime.parse(dateStr);
+
+      // Parse open and close time based on the given date
+      final openParts = openTimeStr
+          .split(':')
+          .map(int.parse)
+          .toList(); // [08,00,00]
+      final closeParts = closeTimeStr.split(':').map(int.parse).toList();
+
+      final open = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        openParts[0],
+        openParts[1],
+      );
+      final close = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        closeParts[0],
+        closeParts[1],
+      );
+
+      return now.isAfter(open) && now.isBefore(close);
+    } catch (e) {
+      print("Invalid schedule format: $e");
+      return false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // final selectedLocation = ref.watch(currentLocationProvider);
@@ -1310,6 +1432,10 @@ class PlaceOrderPageState extends ConsumerState<PlaceOrderPage>
                       color: orangePalette,
                       elevation: 0,
                       onPressed: () async {
+                        final bool isOpen = await checkIfStoreIsOpen();
+                        if (!isOpen) {
+                          return;
+                        }
                         if (selectedLocation == null) {
                           Fluttertoast.showToast(
                             msg: "Please select delivery address",
@@ -1364,6 +1490,8 @@ class PlaceOrderPageState extends ConsumerState<PlaceOrderPage>
                   } else ...{
                     PlatformOnlinePaymentButton(
                       hasCheckout: () async {
+                        final bool isOpen = await checkIfStoreIsOpen();
+                        if (!isOpen) return false;
                         final List<int> activeRiderIds =
                             (activeRiders.value ?? [])
                                 .map((e) => e.riderID)

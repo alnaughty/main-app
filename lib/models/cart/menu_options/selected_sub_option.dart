@@ -40,11 +40,10 @@ class SelectedSubOption {
     print("BASE PRICE : ${json['base_price']}");
     return SelectedSubOption(
       id: json['id'],
-      price: double.parse(json['price'].toString()) == 0
-          ? json['base_price'] == null
-                ? 0
-                : double.parse(json['base_price'].toString())
-          : double.parse(json['price'].toString()),
+      price:
+          double.tryParse(json['base_price'].toString()) ??
+          double.tryParse(json['price'].toString()) ??
+          0,
       name: json['name'],
     );
   }

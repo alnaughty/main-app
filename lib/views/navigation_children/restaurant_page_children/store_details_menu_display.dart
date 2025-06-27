@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
@@ -102,6 +103,62 @@ class _StoreDetailsMenuPageState extends ConsumerState<StoreDetailsMenuPage>
     super.initState();
   }
 
+  bool _computeStoreOpenStatus({
+    required String? overrideStatus,
+    required Map schedule,
+    required DateTime now,
+  }) {
+    // Handle override first
+    if (overrideStatus == "open") return true;
+    if (overrideStatus == "closed") return false;
+    // Check if explicitly closed (fallback)
+    if (schedule['isClosed'] == true) return false;
+
+    final String openTimeStr = schedule['open'] ?? "00:00:00";
+    final String closeTimeStr = schedule['close'] ?? "00:00:00";
+    final String? dateStr = schedule['date'];
+
+    if (dateStr == null) return false; // no valid date
+
+    try {
+      final DateTime date = DateTime.parse(dateStr);
+
+      // Parse open and close time based on the given date
+      final openParts = openTimeStr
+          .split(':')
+          .map(int.parse)
+          .toList(); // [08,00,00]
+      final closeParts = closeTimeStr.split(':').map(int.parse).toList();
+
+      final open = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        openParts[0],
+        openParts[1],
+      );
+      final close = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        closeParts[0],
+        closeParts[1],
+      );
+
+      return now.isAfter(open) && now.isBefore(close);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  DateTime _parseTime(String time) {
+    final parts = time.split(":");
+    final hour = int.parse(parts[0]);
+    final minute = int.parse(parts[1]);
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day, hour, minute);
+  }
+
   @override
   void dispose() {
     _scrollController.removeListener(_scrolllistener);
@@ -130,7 +187,7 @@ class _StoreDetailsMenuPageState extends ConsumerState<StoreDetailsMenuPage>
     final markUpRate = settings == null
         ? .03
         : settings.setting.markupRate / 100;
-    final details = ref.watch(detailsProvider);
+    // final details = ref.watch(detailsProvider);
     return Scaffold(
       backgroundColor: Colors.white,
       body: RefreshWidget(
@@ -283,88 +340,161 @@ class _StoreDetailsMenuPageState extends ConsumerState<StoreDetailsMenuPage>
                                                 ),
                                               ),
                                               const Spacer(),
-                                              details.when(
-                                                skipLoadingOnRefresh: false,
-                                                skipLoadingOnReload: false,
-                                                data: (data) {
-                                                  return Material(
-                                                    color: Colors.transparent,
-                                                    elevation: 0,
-                                                    child: Row(
+                                              StreamBuilder(
+                                                stream: FirebaseFirestore
+                                                    .instance
+                                                    .collection(
+                                                      'store-schedule',
+                                                    )
+                                                    .doc(
+                                                      widget.model.id
+                                                          .toString(),
+                                                    )
+                                                    .snapshots(),
+                                                builder: (context, snapshot) {
+                                                  if (!snapshot.hasData ||
+                                                      !snapshot.data!.exists) {
+                                                    return Row(
                                                       children: [
-                                                        Container(
-                                                          decoration: BoxDecoration(
-                                                            color: data.isClose
-                                                                ? red
-                                                                : data
-                                                                      .currentSchedule
-                                                                      .isOpen
-                                                                ? green
-                                                                : red,
-                                                            borderRadius:
-                                                                BorderRadius.circular(
-                                                                  5,
-                                                                ),
-                                                          ),
-                                                          padding:
-                                                              const EdgeInsets.symmetric(
-                                                                horizontal: 10,
-                                                                vertical: 5,
-                                                              ),
-                                                          child: Text(
-                                                            data.isClose
-                                                                ? "Close"
-                                                                : data
-                                                                      .currentSchedule
-                                                                      .isOpen
-                                                                ? "Open"
-                                                                : "Close",
-                                                            style: TextStyle(
-                                                              fontSize: 12,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w500,
-                                                              color:
-                                                                  Colors.white,
-                                                            ),
-                                                          ),
+                                                        const CircularProgressIndicator.adaptive(),
+                                                        const SizedBox(
+                                                          width: 5,
                                                         ),
-                                                        const Gap(10),
                                                         Text(
-                                                          "Until ${endTime.format(context)}",
+                                                          "Fetching Schedule",
                                                           style: TextStyle(
                                                             fontSize: 12,
                                                             color: Colors.black
                                                                 .withOpacity(
-                                                                  .5,
+                                                                  0.5,
                                                                 ),
                                                             fontWeight:
                                                                 FontWeight.w500,
                                                           ),
                                                         ),
                                                       ],
-                                                    ),
+                                                    );
+                                                  }
+
+                                                  final rawData =
+                                                      snapshot.data!.data()
+                                                          as Map<
+                                                            String,
+                                                            dynamic
+                                                          >;
+                                                  final schedule =
+                                                      rawData['current_schedule']
+                                                          as Map<
+                                                            String,
+                                                            dynamic
+                                                          >? ??
+                                                      {};
+                                                  final overrideStatus =
+                                                      rawData['override_status']
+                                                          as String?;
+
+                                                  final now = DateTime.now();
+                                                  final isOpen =
+                                                      _computeStoreOpenStatus(
+                                                        overrideStatus:
+                                                            overrideStatus,
+                                                        schedule: schedule,
+                                                        now: now,
+                                                      );
+
+                                                  final label = isOpen
+                                                      ? "Open"
+                                                      : "Closed";
+
+                                                  final Color badgeColor =
+                                                      isOpen
+                                                      ? Colors.green
+                                                      : Colors.red;
+
+                                                  final String untilTime =
+                                                      overrideStatus != null
+                                                      ? '--.-'
+                                                      : isOpen
+                                                      ? schedule['close']
+                                                            .toString()
+                                                            .toTimeOfDay
+                                                            .format(context)
+                                                      : schedule['open']
+                                                            .toString()
+                                                            .toTimeOfDay
+                                                            .format(context);
+
+                                                  return Row(
+                                                    children: [
+                                                      Container(
+                                                        decoration: BoxDecoration(
+                                                          color: badgeColor,
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                5,
+                                                              ),
+                                                        ),
+                                                        padding:
+                                                            const EdgeInsets.symmetric(
+                                                              horizontal: 10,
+                                                              vertical: 5,
+                                                            ),
+                                                        child: Text(
+                                                          label,
+                                                          style:
+                                                              const TextStyle(
+                                                                fontSize: 12,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w500,
+                                                                color: Colors
+                                                                    .white,
+                                                              ),
+                                                        ),
+                                                      ),
+                                                      const SizedBox(width: 10),
+                                                      Text(
+                                                        "Until $untilTime",
+                                                        style: TextStyle(
+                                                          fontSize: 12,
+                                                          color: Colors.black
+                                                              .withOpacity(.5),
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                        ),
+                                                      ),
+                                                    ],
                                                   );
                                                 },
-                                                error: (error, s) =>
-                                                    Text(error.toString()),
-                                                loading: () => Row(
-                                                  children: [
-                                                    CircularProgressIndicator.adaptive(),
-                                                    const Gap(5),
-                                                    Text(
-                                                      "Fetching Schedule",
-                                                      style: TextStyle(
-                                                        fontSize: 12,
-                                                        color: Colors.black
-                                                            .withOpacity(.5),
-                                                        fontWeight:
-                                                            FontWeight.w500,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
                                               ),
+                                              // details.when(
+                                              //   skipLoadingOnRefresh: false,
+                                              //   skipLoadingOnReload: false,
+                                              //   data: (data) {
+                                              //     return Material(
+                                              //       color: Colors.transparent,
+                                              //       elevation: 0,
+                                              //       child:
+                                              //   },
+                                              //   error: (error, s) =>
+                                              //       Text(error.toString()),
+                                              // loading: () => Row(
+                                              //   children: [
+                                              //     CircularProgressIndicator.adaptive(),
+                                              //     const Gap(5),
+                                              //     Text(
+                                              //       "Fetching Schedule",
+                                              //       style: TextStyle(
+                                              //         fontSize: 12,
+                                              //         color: Colors.black
+                                              //             .withOpacity(.5),
+                                              //         fontWeight:
+                                              //             FontWeight.w500,
+                                              //       ),
+                                              //     ),
+                                              //   ],
+                                              // ),
+                                              // ),
                                               // Material(
                                               //   color: Colors.transparent,
                                               //   elevation: 0,
