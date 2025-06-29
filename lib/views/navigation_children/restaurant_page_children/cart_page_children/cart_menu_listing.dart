@@ -1599,7 +1599,7 @@ class CartMenuListingState extends ConsumerState<CartMenuListing>
         height: 55,
         disabledColor: grey,
         color: orangePalette,
-        onPressed: isenabled || isPreorder
+        onPressed: isenabled
             ? () async {
                 if (selectedCartModel != null && selectedPricing != null) {
                   if (containsPreOrderItem) {
@@ -1665,7 +1665,7 @@ class CartMenuListingState extends ConsumerState<CartMenuListing>
         MaterialButton(
           height: 55,
           color: Colors.transparent,
-          onPressed: isenabled || isPreorder
+          onPressed: isenabled
               ? () async {
                   if (selectedCartModel != null && selectedPricing != null) {
                     if (containsPreOrderItem) {

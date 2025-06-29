@@ -439,8 +439,7 @@ class PlaceOrderPageState extends ConsumerState<PlaceOrderPage>
       if (override == "open") return true;
       if (override == "closed") {
         Fluttertoast.showToast(
-          msg:
-              "${widget.data.cart.merchant.name.capitalizeWords()} is already closed",
+          msg: "${widget.data.cart.merchant.name.capitalizeWords()} is closed",
           gravity: ToastGravity.CENTER,
           toastLength: Toast.LENGTH_LONG,
         );
@@ -480,14 +479,19 @@ class PlaceOrderPageState extends ConsumerState<PlaceOrderPage>
       );
       if (!state) {
         Fluttertoast.showToast(
-          msg:
-              "${widget.data.cart.merchant.name.capitalizeWords()} is already closed",
+          msg: "${widget.data.cart.merchant.name.capitalizeWords()} is closed",
           gravity: ToastGravity.CENTER,
           toastLength: Toast.LENGTH_LONG,
         );
       }
       return state;
     } catch (e, s) {
+      Fluttertoast.showToast(
+        msg:
+            "Something went wrong while checking the schedule of ${widget.data.cart.merchant.name.capitalizeWords()}",
+        gravity: ToastGravity.CENTER,
+        toastLength: Toast.LENGTH_LONG,
+      );
       return false;
     }
   }
