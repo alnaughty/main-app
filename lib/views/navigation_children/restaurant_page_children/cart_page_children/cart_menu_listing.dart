@@ -344,6 +344,7 @@ class CartMenuListingState extends ConsumerState<CartMenuListing>
     //     deliveryTime.toDateTime().isSameDay(DateTime.now());
     // final result = ref.watch(futureCartProvider);
     final riders = ref.watch(currentActiveRiders);
+    // final ridersListenable = ref.watch(currentActiveRidersStateProvider);
     // ref.watch(futureCartProvider);
     final cartData = ref.watch(currentUserCartProvider).toList();
 
@@ -1485,14 +1486,42 @@ class CartMenuListingState extends ConsumerState<CartMenuListing>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           if (riderData.isEmpty) ...{
-                            Text(
-                              "Sorry, there are currently no active rider(s) in your area.",
-                              textAlign: TextAlign.justify,
-                              style: TextStyle(
-                                color: red.darken(),
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                              ),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    "Sorry, there are currently no active rider(s) in your area.",
+                                    textAlign: TextAlign.justify,
+                                    style: TextStyle(
+                                      color: red.darken(),
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                const Gap(10),
+                                IconButton.filled(
+                                  // visualDensity: VisualDensity(),
+                                  color: ColorPalette.orange,
+                                  onPressed: () {},
+                                  icon: Icon(
+                                    Icons.refresh,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                // MaterialButton(
+                                //   shape: RoundedRectangleBorder(
+                                //     borderRadius: BorderRadius.circular(100),
+                                //   ),
+                                //   onPressed: () {
+                                //     ref.invalidate(currentActiveRiders);
+                                //   },
+                                //   child: Text(
+                                //     "Refresh",
+                                //     style: TextStyle(fontSize: 10),
+                                //   ),
+                                // ),
+                              ],
                             ),
                           },
                           const Gap(10),
@@ -1531,7 +1560,7 @@ class CartMenuListingState extends ConsumerState<CartMenuListing>
                                           .currentSchedule
                                           .startTime
                                           .toTimeOfDay,
-                                forPreOrder: true,
+                                forPreOrder: false,
                                 containsPreOrderItem:
                                     !isPreorder &&
                                     selectedCartModel!.items

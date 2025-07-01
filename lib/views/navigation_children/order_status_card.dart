@@ -37,8 +37,9 @@ class _OrderStatusCardState extends ConsumerState<OrderStatusCard>
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) =>
-                  TrackOrderPage(id: realtimeActiveOrders.first.id),
+              builder: (context) => TrackOrderPage(
+                reference: realtimeActiveOrders.first.reference,
+              ),
             ),
           );
         }

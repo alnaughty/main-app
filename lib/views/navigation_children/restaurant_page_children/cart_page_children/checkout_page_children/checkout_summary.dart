@@ -10,48 +10,37 @@ import 'package:nomnom/views/navigation_children/track_order_page.dart';
 
 // ignore: must_be_immutable
 class CheckoutSummary extends StatelessWidget with ColorPalette {
-  CheckoutSummary(
-      {super.key,
-      required this.data,
-      required this.orderId,
-      required this.items,
-      required this.orderRef});
+  CheckoutSummary({
+    super.key,
+    required this.data,
+    required this.orderId,
+    required this.items,
+    required this.orderRef,
+  });
   final List<CartItem> items;
   final CheckoutData data;
   final int orderId;
   final String orderRef;
   Widget titler({required String label, required Widget icon}) => Row(
-        children: [
-          icon,
-          const Gap(10),
-          Text(
-            label,
-            style: TextStyle(
-              fontWeight: FontWeight.w500,
-              color: Colors.black,
-            ),
-          )
-        ],
-      );
+    children: [
+      icon,
+      const Gap(10),
+      Text(
+        label,
+        style: TextStyle(fontWeight: FontWeight.w500, color: Colors.black),
+      ),
+    ],
+  );
   Widget summaryBuilder({required String title, required String value}) => Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 12,
-              color: grey,
-            ),
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              fontWeight: FontWeight.w500,
-              fontFamily: "",
-            ),
-          )
-        ],
-      );
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      Text(title, style: TextStyle(fontSize: 12, color: grey)),
+      Text(
+        value,
+        style: TextStyle(fontWeight: FontWeight.w500, fontFamily: ""),
+      ),
+    ],
+  );
   @override
   Widget build(BuildContext context) {
     final Size size = MediaQuery.of(context).size;
@@ -61,7 +50,9 @@ class CheckoutSummary extends StatelessWidget with ColorPalette {
         color: Colors.transparent,
         child: Container(
           margin: EdgeInsets.symmetric(
-              horizontal: size.width * .1, vertical: size.height * .05),
+            horizontal: size.width * .1,
+            vertical: size.height * .05,
+          ),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(20),
@@ -83,10 +74,7 @@ class CheckoutSummary extends StatelessWidget with ColorPalette {
                           fontSize: 16,
                         ),
                       ),
-                      Image.asset(
-                        "assets/images/rider.png",
-                        height: 150,
-                      ),
+                      Image.asset("assets/images/rider.png", height: 150),
                       Text(
                         "Waiting for store".capitalizeWords(),
                         style: TextStyle(
@@ -94,7 +82,7 @@ class CheckoutSummary extends StatelessWidget with ColorPalette {
                           fontSize: 26,
                           fontWeight: FontWeight.w600,
                         ),
-                      )
+                      ),
                     ],
                   ),
                 ),
@@ -102,10 +90,7 @@ class CheckoutSummary extends StatelessWidget with ColorPalette {
                 Center(
                   child: Text(
                     "Order $orderRef",
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                 ),
                 Container(
@@ -141,30 +126,36 @@ class CheckoutSummary extends StatelessWidget with ColorPalette {
                                     Text(
                                       "${itm.quantity}x ${itm.menuName}",
                                       style: TextStyle(
-                                          fontWeight: FontWeight.w500),
+                                        fontWeight: FontWeight.w500,
+                                      ),
                                     ),
                                     if (itm.options.isNotEmpty) ...{
                                       const Gap(5),
                                       Text(
                                         itm.options
                                             .where((x) => x.options.isNotEmpty)
-                                            .map((e) =>
-                                                "${e.name}: ${e.options.where((x) => x.name.isNotEmpty).map((ee) => ee.suboption == null ? ee.name : ee.suboption?.name).toList().join(', ')}")
+                                            .map(
+                                              (e) =>
+                                                  "${e.name}: ${e.options.where((x) => x.name.isNotEmpty).map((ee) => ee.suboption == null ? ee.name : ee.suboption?.name).toList().join(', ')}",
+                                            )
                                             .toList()
                                             .join(', '),
                                         style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w500,
-                                            color: Colors.grey),
-                                      )
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.grey,
+                                        ),
+                                      ),
                                     },
                                     if (itm.instruction.isNotEmpty) ...{
                                       const Gap(10),
                                       Text(
                                         itm.instruction,
                                         style: TextStyle(
-                                            fontSize: 12, color: grey),
-                                      )
+                                          fontSize: 12,
+                                          color: grey,
+                                        ),
+                                      ),
                                     },
                                   ],
                                 ),
@@ -176,20 +167,16 @@ class CheckoutSummary extends StatelessWidget with ColorPalette {
                                   fontFamily: "",
                                   fontWeight: FontWeight.w500,
                                 ),
-                              )
+                              ),
                             ],
                           );
                         },
-                        separatorBuilder: (_, i) => DashedDivider(
-                          color: textField,
-                          dashHeight: 1.5,
-                        ),
+                        separatorBuilder: (_, i) =>
+                            DashedDivider(color: textField, dashHeight: 1.5),
                         itemCount: data.cart.items.length,
                       ),
                       const Gap(10),
-                      Divider(
-                        color: textField,
-                      ),
+                      Divider(color: textField),
 
                       /// SUMMARY
                       Column(
@@ -201,24 +188,26 @@ class CheckoutSummary extends StatelessWidget with ColorPalette {
                           ),
                           const Gap(10),
                           summaryBuilder(
-                              title: "Delivery Fee",
-                              value:
-                                  data.pricing.deliveryFee.ceil().toAmount()),
+                            title: "Delivery Fee",
+                            value: data.pricing.deliveryFee.ceil().toAmount(),
+                          ),
                           if (data.pricing.promoDeduction > 0) ...{
                             const Gap(10),
                             summaryBuilder(
-                                title: "Discount",
-                                value:
-                                    "- ${data.pricing.promoDeduction.toAmount()}"),
+                              title: "Discount",
+                              value:
+                                  "- ${data.pricing.promoDeduction.toAmount()}",
+                            ),
                           },
                           if (data.pricing.promoDeduction > 0) ...{
                             const Gap(10),
                             summaryBuilder(
-                                title: "Nom Nom Coins",
-                                value: "- ${data.pricing.promoDeduction}"),
-                          }
+                              title: "Nom Nom Coins",
+                              value: "- ${data.pricing.promoDeduction}",
+                            ),
+                          },
                         ],
-                      )
+                      ),
                       // ...data.cart.items.map(
                       //   (itm) => Row(
                       //     children: [Text("${itm.quantity}x ${itm.menuName}")],
@@ -236,7 +225,8 @@ class CheckoutSummary extends StatelessWidget with ColorPalette {
                     Navigator.of(context).pop();
                     await Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (context) => TrackOrderPage(id: orderId),
+                        builder: (context) =>
+                            TrackOrderPage(reference: orderRef),
                       ),
                     );
                   },
@@ -244,10 +234,7 @@ class CheckoutSummary extends StatelessWidget with ColorPalette {
                   child: Center(
                     child: Text(
                       "Track my order",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: Colors.white, fontSize: 12),
                     ),
                   ),
                 ),
@@ -256,9 +243,7 @@ class CheckoutSummary extends StatelessWidget with ColorPalette {
                   height: 50,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(6),
-                    side: BorderSide(
-                      color: orangePalette,
-                    ),
+                    side: BorderSide(color: orangePalette),
                   ),
                   color: Colors.transparent,
                   onPressed: () {
@@ -269,13 +254,10 @@ class CheckoutSummary extends StatelessWidget with ColorPalette {
                   child: Center(
                     child: Text(
                       "Continue ordering",
-                      style: TextStyle(
-                        color: orangePalette,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: orangePalette, fontSize: 12),
                     ),
                   ),
-                )
+                ),
               ],
             ),
           ),

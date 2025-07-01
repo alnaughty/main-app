@@ -270,8 +270,13 @@ class FirebaseFirestoreSupport {
     // Listen to Firestore and map the QuerySnapshot to List<DeliveryModel>
     return collection
         .where(key, isEqualTo: value)
+        .orderBy('timestamp', descending: true)
         .snapshots()
-        .map((snapshot) => convertQuerySnapshotToList(snapshot));
+        .map((snapshot) {
+          final val = convertQuerySnapshotToList(snapshot);
+          val.sort((a, b) => a.id.compareTo(b.id));
+          return val;
+        });
   }
 
   Stream<FirebaseCoin> listenCoins({required int userID}) {
@@ -601,9 +606,11 @@ class FirebaseFirestoreSupport {
       },
     };
     await orderCollection
-        .doc(refCode)
+        .doc(order.reference)
         .set(data, SetOptions(merge: true))
-        .onError((error, s) {});
+        .onError((error, s) {
+          print("FIREBASE ADDING NEW ORDER ERROR :$error $s");
+        });
   }
 
   Future<void> cancel({

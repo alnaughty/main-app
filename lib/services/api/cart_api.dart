@@ -76,16 +76,22 @@ class CartApi extends Network {
     required int menuItemID,
     required int quantity,
     String? instruction,
+    required double markupRate,
     required double subtotal,
     required List<SelectedOptionCat> optionSelection,
     required int orderType,
     int? variationId,
   }) async {
     try {
+      double basePrice = subtotal / (1 + markupRate);
+      double markupAmount = (subtotal - basePrice);
+
       final Map<String, String> body = {
         "menu_item_id": "$menuItemID",
         "quantity": "$quantity",
         "price": subtotal.toStringAsFixed(2),
+        "markup_amount": markupAmount.toString(),
+        "markup_rate": "$markupRate",
         "special_instructions": instruction ?? "",
         "options": json.encode(optionSelection.map((e) => e.toJson()).toList()),
         "main_type": "$orderType",
@@ -96,6 +102,8 @@ class CartApi extends Network {
         body: body,
         headers: headers,
       );
+      print(body);
+      print(response.body);
       if (response.statusCode == 200) {
         await Fluttertoast.showToast(
           msg: "Added to cart",

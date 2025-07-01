@@ -21,12 +21,11 @@ class OrderCard extends StatelessWidget with ColorPalette {
     final Size size = MediaQuery.of(context).size;
     return GestureDetector(
       onTap: () {
+        print(order.reference);
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => TrackOrderPage(
-              id: order.id,
-            ),
+            builder: (_) => TrackOrderPage(reference: order.reference),
           ),
         );
       },
@@ -60,16 +59,14 @@ class OrderCard extends StatelessWidget with ColorPalette {
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                         ),
-                      )
+                      ),
                     ],
                   ),
                   Text(
                     order.itemsString,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(fontSize: 12),
                   ),
                   const Gap(10),
                   Row(
@@ -79,9 +76,13 @@ class OrderCard extends StatelessWidget with ColorPalette {
                         children: [
                           Container(
                             constraints: BoxConstraints(
-                                maxWidth: size.width * .2, maxHeight: 25),
+                              maxWidth: size.width * .2,
+                              maxHeight: 25,
+                            ),
                             padding: EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 3),
+                              horizontal: 10,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: order.statusColor(),
                               borderRadius: BorderRadius.circular(3),
@@ -91,28 +92,22 @@ class OrderCard extends StatelessWidget with ColorPalette {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                  fontSize: 10,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w500),
+                                fontSize: 10,
+                                color: Colors.white,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
                           const Gap(10),
                           Text(
-                            formate.format(
-                              order.statusDateTime(),
-                            ),
+                            formate.format(order.statusDateTime()),
                             style: TextStyle(fontSize: 12, color: grey),
-                          )
+                          ),
                         ],
                       ),
-                      Text(
-                        "P ${order.total}",
-                        style: TextStyle(
-                          fontSize: 12,
-                        ),
-                      )
+                      Text("P ${order.total}", style: TextStyle(fontSize: 12)),
                     ],
-                  )
+                  ),
                 ],
               ),
             ),
@@ -125,7 +120,7 @@ class OrderCard extends StatelessWidget with ColorPalette {
                 width: 65,
                 fit: BoxFit.cover,
               ),
-            )
+            ),
           ],
         ),
       ),

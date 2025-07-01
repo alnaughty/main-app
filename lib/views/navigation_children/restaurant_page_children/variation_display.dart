@@ -107,108 +107,116 @@ class _VariationDisplayState extends State<_VariationDisplay>
             itemBuilder: (_, i) {
               final MenuVariation opt = _displayData[i];
               final bool isAdded = widget.selected?.id == opt.id;
-              return GestureDetector(
-                onTap: opt.isActive
-                    ? () {
-                        if (widget.selected?.id == opt.id) {
-                          widget.onSelected(null);
-                        } else {
-                          widget.onSelected(opt);
+              return Tooltip(
+                message: opt.name,
+                child: GestureDetector(
+                  onTap: opt.isActive
+                      ? () {
+                          if (widget.selected?.id == opt.id) {
+                            widget.onSelected(null);
+                          } else {
+                            widget.onSelected(opt);
+                          }
+                          // widget.selectedOptions = opt;
+                          if (mounted) setState(() {});
                         }
-                        // widget.selectedOptions = opt;
-                        if (mounted) setState(() {});
-                      }
-                    : null,
-                child: Column(
-                  children: [
-                    SizedBox(
-                      width: optionHeight * 0.8,
-                      height: optionHeight,
-                      child: LayoutBuilder(
-                        builder: (context, c) {
-                          return Column(
-                            children: [
-                              SizedBox(
-                                height: c.maxHeight * .75,
-                                width: c.maxWidth,
-                                child: Stack(
-                                  children: [
-                                    Container(
-                                      height: c.maxHeight * .75,
-                                      width: c.maxWidth,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(20),
-                                        border: Border.all(
-                                          color: isAdded
-                                              ? orangePalette
-                                              : textField,
-                                          width: 3,
+                      : null,
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        width: optionHeight * 0.8,
+                        height: optionHeight,
+                        child: LayoutBuilder(
+                          builder: (context, c) {
+                            return Column(
+                              children: [
+                                SizedBox(
+                                  height: c.maxHeight * .75,
+                                  width: c.maxWidth,
+                                  child: Stack(
+                                    children: [
+                                      Container(
+                                        height: c.maxHeight * .75,
+                                        width: c.maxWidth,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
+                                          border: Border.all(
+                                            color: isAdded
+                                                ? orangePalette
+                                                : textField,
+                                            width: 3,
+                                          ),
                                         ),
-                                      ),
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(17),
-                                        child: CachedNetworkImage(
-                                          imageUrl:
-                                              opt.photoUrl.contains(
-                                                    "placeholder",
-                                                  ) ||
-                                                  opt.photoUrl.contains(
-                                                    "no_image",
-                                                  )
-                                              ? widget.placeholderImage
-                                              : opt.photoUrl,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      ),
-                                    ),
-                                    if (!opt.isActive) ...{
-                                      Positioned.fill(
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            color: Colors.black.withOpacity(.5),
-                                            borderRadius: BorderRadius.circular(
-                                              20,
-                                            ),
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(
+                                            17,
+                                          ),
+                                          child: CachedNetworkImage(
+                                            imageUrl:
+                                                opt.photoUrl.contains(
+                                                      "placeholder",
+                                                    ) ||
+                                                    opt.photoUrl.contains(
+                                                      "no_image",
+                                                    )
+                                                ? widget.placeholderImage
+                                                : opt.photoUrl,
+                                            fit: BoxFit.cover,
                                           ),
                                         ),
                                       ),
-                                    },
-                                  ],
+                                      if (!opt.isActive) ...{
+                                        Positioned.fill(
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              color: Colors.black.withOpacity(
+                                                .5,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(20),
+                                            ),
+                                          ),
+                                        ),
+                                      },
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              const Spacer(),
-                              Text(
-                                opt.name.capitalize(),
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 13,
-                                  // height: 1,
+                                const Spacer(),
+                                Text(
+                                  opt.name.capitalize(),
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 13,
+                                    // height: 1,
+                                  ),
                                 ),
-                              ),
-                              const Spacer(),
-                              Text(
-                                (opt.price * (1 + widget.markup))
-                                    .ceil()
-                                    .toAmount(),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontFamily: '',
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w500,
-                                  color: grey.darken(),
-                                  height: 1,
+                                const Spacer(),
+                                Text(
+                                  (opt.price * (1 + widget.markup))
+                                      .ceil()
+                                      .toAmount(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontFamily: '',
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                    color: grey.darken(),
+                                    height: 1,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          );
-                        },
+                              ],
+                            );
+                          },
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               );
             },

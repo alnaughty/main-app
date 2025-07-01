@@ -11,6 +11,7 @@ import 'package:intl/intl.dart';
 import 'package:nomnom/app/extensions/string_ext.dart';
 import 'package:nomnom/app/mixins/color_palette.dart';
 import 'package:nomnom/app/widgets/custom_loader.dart';
+import 'package:nomnom/main.dart';
 import 'package:nomnom/providers/current_user_provider.dart';
 import 'package:nomnom/providers/orders_providers.dart';
 import 'package:nomnom/providers/user_providers.dart';
@@ -468,6 +469,7 @@ class _DrawerDisplayState extends ConsumerState<DrawerDisplay>
                                   );
                                 }
                                 await _cacher.logout();
+                                await restartKey.currentState!.restartApp();
                                 await Restart.restartApp();
                                 // resetAllProvders();
 

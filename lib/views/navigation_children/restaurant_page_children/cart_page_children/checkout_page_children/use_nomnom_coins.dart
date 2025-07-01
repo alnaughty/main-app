@@ -5,6 +5,8 @@ import 'package:nomnom/app/extensions/num.dart';
 import 'package:nomnom/app/mixins/color_palette.dart';
 import 'package:nomnom/app/widgets/quantity_field.dart';
 import 'package:nomnom/models/firebase_coin.dart';
+import 'package:nomnom/models/settings/area_settings.dart';
+import 'package:nomnom/providers/app_providers.dart';
 import 'package:nomnom/providers/user_providers.dart';
 
 class UseNomnomCoins extends ConsumerStatefulWidget {
@@ -47,6 +49,7 @@ class _UseNomnomCoinsState extends ConsumerState<UseNomnomCoins>
 
   @override
   Widget build(BuildContext context) {
+    final AreaSetting? areaSettings = ref.watch(areaSettingsProvider);
     final FirebaseCoin points = ref.watch(clientPointProvider);
     return Container(
       padding: const EdgeInsets.all(15),

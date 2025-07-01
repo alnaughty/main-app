@@ -451,7 +451,21 @@ class PlaceOrderPageState extends ConsumerState<PlaceOrderPage>
       final String closeTimeStr = schedule['close'] ?? "00:00:00";
       final String? dateStr = schedule['date'];
       if (dateStr == null) return false;
+      final now = DateTime.now();
 
+      final bool state = _computeStoreOpenStatus(
+        overrideStatus: override,
+        schedule: schedule,
+        now: now,
+      );
+      if (!state) {
+        Fluttertoast.showToast(
+          msg: "${widget.data.cart.merchant.name.capitalizeWords()} is closed",
+          gravity: ToastGravity.CENTER,
+          toastLength: Toast.LENGTH_LONG,
+        );
+        return false;
+      }
       final closeParts = closeTimeStr.split(':').map(int.parse).toList();
       final DateTime date = DateTime.parse(dateStr);
       final closeTime = DateTime(
@@ -470,20 +484,6 @@ class PlaceOrderPageState extends ConsumerState<PlaceOrderPage>
         return false;
       }
 
-      final now = DateTime.now();
-
-      final bool state = _computeStoreOpenStatus(
-        overrideStatus: override,
-        schedule: schedule,
-        now: now,
-      );
-      if (!state) {
-        Fluttertoast.showToast(
-          msg: "${widget.data.cart.merchant.name.capitalizeWords()} is closed",
-          gravity: ToastGravity.CENTER,
-          toastLength: Toast.LENGTH_LONG,
-        );
-      }
       return state;
     } catch (e, s) {
       Fluttertoast.showToast(

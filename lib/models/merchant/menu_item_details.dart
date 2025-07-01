@@ -1,15 +1,18 @@
+import 'package:nomnom/app/globals/custom_logger.dart';
 import 'package:nomnom/models/merchant/item_variation.dart';
 import 'package:nomnom/models/merchant/menu_item.dart';
 import 'package:nomnom/models/merchant/merchant_with_city.dart';
 import 'package:nomnom/models/merchant/options/option_category.dart';
+import 'package:nomnom/models/merchant/typed_menu_item.dart';
 
 class MenuItemDetails extends MenuItem {
   // final List<Option> options;
   final MerchantWithCity merchant;
   final RawCategory category;
   final List<OptionCategory> optionCategories;
-
+  final List<TypedMenuItem> typedMenuItem; // for meal and bundle
   MenuItemDetails({
+    required this.typedMenuItem,
     required super.subCat,
     required super.mainCat,
     required super.itemVariation,
@@ -46,8 +49,11 @@ class MenuItemDetails extends MenuItem {
   });
 
   factory MenuItemDetails.fromJson(Map<String, dynamic> json) {
+    dPrint("ITEM DETAILS : ${json['items']}", printWrapped: true);
     final List options = json['option_categories'] ?? [];
+    final List typedItems = json['items'] ?? [];
     return MenuItemDetails(
+      typedMenuItem: typedItems.map((e) => TypedMenuItem.fromJson(e)).toList(),
       itemVariation: json['item_variation'] == null
           ? null
           : ItemVariation.fromJson(json['item_variation']),

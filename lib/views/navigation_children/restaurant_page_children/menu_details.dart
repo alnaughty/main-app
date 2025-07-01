@@ -29,6 +29,8 @@ import 'package:nomnom/providers/current_user_provider.dart';
 import 'package:nomnom/providers/user_providers.dart';
 import 'package:nomnom/services/api/cart_api.dart';
 import 'package:nomnom/services/api/store_api.dart';
+import 'package:nomnom/views/navigation_children/restaurant_page_children/meal_inclusion_page.dart'
+    hide Gap;
 import 'package:nomnom/views/navigation_children/restaurant_page_children/option_display/option_category_display.dart';
 import 'package:nomnom/views/navigation_children/restaurant_page_children/variation_display.dart';
 import 'package:nomnom/views/navigation_children/restaurant_page_children/visit_shop.dart';
@@ -263,6 +265,7 @@ class _MenuDetailsState extends ConsumerState<MenuDetails> with ColorPalette {
         isLoading = true;
       });
       final bool added = await _cartApi.add(
+        markupRate: markUpRate,
         menuItemID: widget.item.id,
         instruction: _specialInstruction.text,
         quantity: quantity,
@@ -312,7 +315,13 @@ class _MenuDetailsState extends ConsumerState<MenuDetails> with ColorPalette {
                                   background: Hero(
                                     tag: widget.item.photoUrl,
                                     child: CachedNetworkImage(
-                                      imageUrl: widget.item.photoUrl,
+                                      imageUrl: selectedVariant == null
+                                          ? widget.item.photoUrl
+                                          : selectedVariant!.photoUrl.contains(
+                                              "placeholder",
+                                            )
+                                          ? widget.item.photoUrl
+                                          : selectedVariant!.photoUrl,
                                       fit: BoxFit.cover,
                                     ),
                                   ),
@@ -352,16 +361,42 @@ class _MenuDetailsState extends ConsumerState<MenuDetails> with ColorPalette {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          Text(
-                                            widget.item.name
-                                                .capitalizeWords()
-                                                .trimLeft(),
-
-                                            style: TextStyle(
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.w500,
+                                          Text.rich(
+                                            TextSpan(
+                                              text: widget.item.name
+                                                  .capitalizeWords()
+                                                  .trimLeft(),
+                                              style: TextStyle(
+                                                fontSize: 18,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                              children: [
+                                                if (selectedVariant !=
+                                                    null) ...{
+                                                  TextSpan(
+                                                    text:
+                                                        " - ${selectedVariant!.name}",
+                                                    style: TextStyle(
+                                                      // fontSize: 15,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                      color: Colors.grey,
+                                                    ),
+                                                  ),
+                                                },
+                                              ],
                                             ),
                                           ),
+                                          // Text(
+                                          // widget.item.name
+                                          //     .capitalizeWords()
+                                          //     .trimLeft(),
+
+                                          // style: TextStyle(
+                                          //   fontSize: 18,
+                                          //   fontWeight: FontWeight.w500,
+                                          // ),
+                                          // ),
                                           if (widget
                                               .item
                                               .description
@@ -440,6 +475,14 @@ class _MenuDetailsState extends ConsumerState<MenuDetails> with ColorPalette {
                                         ],
                                       ),
                                     ),
+                                    if (data.typedMenuItem.isNotEmpty) ...{
+                                      const Gap(15),
+                                      MealInclusionView(
+                                        items: data.typedMenuItem,
+                                        placeholderImage:
+                                            data.merchant.photoUrl,
+                                      ),
+                                    },
                                     if (data.itemVariation != null &&
                                         data
                                             .itemVariation!

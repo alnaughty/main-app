@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -370,6 +371,130 @@ class _PlaceOrderForFriendPageState
       ),
     ],
   );
+  bool _computeStoreOpenStatus({
+    required String? overrideStatus,
+    required Map schedule,
+    required DateTime now,
+  }) {
+    // Handle override first
+    if (overrideStatus == "open") return true;
+    if (overrideStatus == "closed") return false;
+
+    final String openTimeStr = schedule['open'] ?? "00:00:00";
+    final String closeTimeStr = schedule['close'] ?? "00:00:00";
+    final String? dateStr = schedule['date'];
+
+    if (dateStr == null) return false; // no valid date
+
+    try {
+      final DateTime date = DateTime.parse(dateStr);
+
+      // Parse open and close time based on the given date
+      final openParts = openTimeStr
+          .split(':')
+          .map(int.parse)
+          .toList(); // [08,00,00]
+      final closeParts = closeTimeStr.split(':').map(int.parse).toList();
+
+      final open = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        openParts[0],
+        openParts[1],
+      );
+      final close = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        closeParts[0],
+        closeParts[1],
+      );
+
+      return now.isAfter(open) && now.isBefore(close);
+    } catch (e) {
+      print("Invalid schedule format: $e");
+      return false;
+    }
+  }
+
+  Future<bool> checkIfStoreIsOpen() async {
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('store-schedule')
+          .doc(widget.data.cart.merchant.id.toString())
+          .get();
+
+      if (!doc.exists) return false;
+
+      final data = doc.data();
+
+      if (data == null) return false;
+      final maxPrepTime = widget.data.cart.items
+          .map((e) => e.prepTime)
+          .reduce(max);
+      final schedule = data['current_schedule'] as Map<String, dynamic>? ?? {};
+      final override = data['override_status'] as String?;
+      if (override == "open") return true;
+      if (override == "closed") {
+        Fluttertoast.showToast(
+          msg: "${widget.data.cart.merchant.name.capitalizeWords()} is closed",
+          gravity: ToastGravity.CENTER,
+          toastLength: Toast.LENGTH_LONG,
+        );
+        return false;
+      }
+      final DateTime prepReadyTime = DateTime.now().add(
+        Duration(minutes: maxPrepTime),
+      );
+      final String closeTimeStr = schedule['close'] ?? "00:00:00";
+      final String? dateStr = schedule['date'];
+      if (dateStr == null) return false;
+      final now = DateTime.now();
+
+      final bool state = _computeStoreOpenStatus(
+        overrideStatus: override,
+        schedule: schedule,
+        now: now,
+      );
+      if (!state) {
+        Fluttertoast.showToast(
+          msg: "${widget.data.cart.merchant.name.capitalizeWords()} is closed",
+          gravity: ToastGravity.CENTER,
+          toastLength: Toast.LENGTH_LONG,
+        );
+        return false;
+      }
+      final closeParts = closeTimeStr.split(':').map(int.parse).toList();
+      final DateTime date = DateTime.parse(dateStr);
+      final closeTime = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        closeParts[0],
+        closeParts[1],
+      );
+      if (prepReadyTime.isAfter(closeTime)) {
+        Fluttertoast.showToast(
+          msg: "Max preparation time is beyond store closing hours.",
+          gravity: ToastGravity.CENTER,
+          toastLength: Toast.LENGTH_LONG,
+        );
+        return false;
+      }
+
+      return state;
+    } catch (e, s) {
+      Fluttertoast.showToast(
+        msg:
+            "Something went wrong while checking the schedule of ${widget.data.cart.merchant.name.capitalizeWords()}",
+        gravity: ToastGravity.CENTER,
+        toastLength: Toast.LENGTH_LONG,
+      );
+      return false;
+    }
+  }
+
   UserAddress? deliveryAddress;
   @override
   Widget build(BuildContext context) {
@@ -1103,12 +1228,16 @@ class _PlaceOrderForFriendPageState
                     ],
                   ),
                   const Gap(10),
-                  if (paymentMethod == 0 || isFriendPay) ...{
+                  if (paymentMethod == 0) ...{
                     MaterialButton(
                       height: 50,
                       color: orangePalette,
                       elevation: 0,
                       onPressed: () async {
+                        final bool isOpen = await checkIfStoreIsOpen();
+                        if (!isOpen) {
+                          return;
+                        }
                         final List<int> activeRiderIds =
                             (activeRiders.value ?? [])
                                 .map((e) => e.riderID)
@@ -1185,6 +1314,19 @@ class _PlaceOrderForFriendPageState
                   } else ...{
                     PlatformOnlinePaymentButton(
                       hasCheckout: () async {
+                        print("DD");
+                        if (!_kForm.currentState!.validate()) {
+                          Fluttertoast.showToast(
+                            msg: "Some fields are missing",
+                          );
+                          return false;
+                        }
+                        final bool isOpen = await checkIfStoreIsOpen();
+                        if (!isOpen) {
+                          print("ASDASD");
+                          return false;
+                        }
+
                         final List<int> activeRiderIds =
                             (activeRiders.value ?? [])
                                 .map((e) => e.riderID)

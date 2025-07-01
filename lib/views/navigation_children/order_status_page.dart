@@ -98,10 +98,12 @@ class _OrderStatusPageState extends ConsumerState<OrderStatusPage>
                   final DeliveryModel model = realtimeActiveOrders[i];
                   return GestureDetector(
                     onTap: () {
+                      print(model.reference);
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => TrackOrderPage(id: model.id),
+                          builder: (_) =>
+                              TrackOrderPage(reference: model.reference),
                         ),
                       );
                     },
