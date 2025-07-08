@@ -139,7 +139,9 @@ class _ChangeTypeModalState extends ConsumerState<ChangeTypeModal>
     // return 0;
   }
 
-  late final int orderTime = widget.merchant.determineOrderTime();
+  late final int orderTime = widget.merchant.determineOrderTime(
+    ffStoreSchedule: null,
+  );
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {

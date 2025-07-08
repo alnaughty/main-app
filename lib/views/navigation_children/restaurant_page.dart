@@ -453,8 +453,12 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage>
                                 }
                                 storeListing.sort((a, b) {
                                   int timeComparison = a
-                                      .determineOrderTime()
-                                      .compareTo(b.determineOrderTime());
+                                      .determineOrderTime(ffStoreSchedule: null)
+                                      .compareTo(
+                                        b.determineOrderTime(
+                                          ffStoreSchedule: null,
+                                        ),
+                                      );
                                   if (timeComparison != 0) {
                                     return timeComparison; // Lower values come first
                                   }

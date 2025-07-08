@@ -13,13 +13,22 @@ class RiderFirestore {
   });
 
   factory RiderFirestore.fromJson(Map<String, dynamic> json) => RiderFirestore(
-        coordinates:
-            "${double.parse(json['latitude'].toString())},${double.parse(json['longitude'].toString())}"
-                .toGeopoint(),
-        heading: double.parse(json['heading'].toString()),
-        riderId: json['rider_id'],
-        speed: double.parse(json['speed'].toString()),
-      );
+    coordinates:
+        "${double.parse(json['latitude'].toString())},${double.parse(json['longitude'].toString())}"
+            .toGeopoint(),
+    heading: double.parse(json['heading'].toString()),
+    riderId: json['rider_id'],
+    speed: double.parse(json['speed'].toString()),
+  );
+  Map<String, dynamic> toJson() => {
+    'rider_id': riderId,
+    'latitude': coordinates.latitude,
+    'longitude': coordinates.longitude,
+    'speed': speed,
+    'heading': heading,
+  };
+  @override
+  String toString() => "${toJson()}";
 }
 
 class RiderOpinion {
@@ -28,8 +37,11 @@ class RiderOpinion {
   const RiderOpinion({required this.distance, required this.riderId});
 
   factory RiderOpinion.fromJson(Map<String, dynamic> json) => RiderOpinion(
-      distance: double.parse(json['distance'].toString()),
-      riderId: json['rider_id']);
+    distance: double.parse(json['distance'].toString()),
+    riderId: json['rider_id'],
+  );
 
   Map<String, dynamic> toJson() => {"rider_id": riderId, "distance": distance};
+  @override
+  String toString() => "${toJson()}";
 }

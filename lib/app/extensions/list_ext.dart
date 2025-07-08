@@ -79,8 +79,6 @@ extension TAKER on List<RiderFirestore> {
     }).toList();
     // Sort riders by distance
     sortedRiders.sort((a, b) => a.distance.compareTo(b.distance));
-
-    // Take the top 3 nearest riders
     final List<RiderOpinion> top3Riders = sortedRiders.map((e) => e).toList();
 
     return top3Riders;

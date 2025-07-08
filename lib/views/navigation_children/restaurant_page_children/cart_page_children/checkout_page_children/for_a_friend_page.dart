@@ -262,7 +262,7 @@ class _PlaceOrderForFriendPageState
         orderId: order.id,
         items: cData.cart.items,
         data: cData,
-        orderRef: order.reference,
+        orderRef: order.order.reference,
       ),
       barrierColor: Colors.black.withOpacity(.5),
       barrierLabel: "",

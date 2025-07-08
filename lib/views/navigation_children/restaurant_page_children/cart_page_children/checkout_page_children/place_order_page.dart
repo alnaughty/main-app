@@ -220,10 +220,19 @@ class PlaceOrderPageState extends ConsumerState<PlaceOrderPage>
   //   }
   // }
   QuotationModel? forReshow;
+
+  Future<void> checkRiders() async {
+    print("CITY ID : ${widget.data.cart.merchant.city.id}");
+    final riders = await _firestore.getActiveRiders(
+      cityID: widget.data.cart.merchant.city.id,
+    );
+    ref.invalidate(currentActiveRiders);
+  }
+
   @override
   void initState() {
     // TODO: implement initState
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       setState(() {
         selectedLocation = ref.read(currentLocationProvider);
       });
@@ -232,6 +241,7 @@ class PlaceOrderPageState extends ConsumerState<PlaceOrderPage>
       if (loc != null) {
         _landmark.text = loc.landmark ?? "";
       }
+      await checkRiders();
     });
     super.initState();
   }
@@ -244,6 +254,8 @@ class PlaceOrderPageState extends ConsumerState<PlaceOrderPage>
     final List<RiderOpinion> top3 = f.getTop3(
       storePoint: data.cart.merchant.coordinates,
     );
+    // print('from nearest : $top3');
+    // return false;
     data.pricing.copyWith(
       total:
           ((data.pricing.total - nomnomPointsUsed) *
@@ -321,6 +333,8 @@ class PlaceOrderPageState extends ConsumerState<PlaceOrderPage>
     final List<RiderOpinion> top3 = f.getTop3(
       storePoint: data.cart.merchant.coordinates,
     );
+    print('from nearest : $top3');
+    // return false;
     data.pricing.copyWith(
       total:
           ((data.pricing.total - nomnomPointsUsed) *
@@ -402,7 +416,7 @@ class PlaceOrderPageState extends ConsumerState<PlaceOrderPage>
         orderId: order.id,
         items: data.cart.items,
         data: data,
-        orderRef: order.reference,
+        orderRef: order.order.reference,
       ),
       barrierColor: Colors.black.withOpacity(.5),
       barrierLabel: "",

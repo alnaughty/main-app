@@ -133,11 +133,28 @@ class FirebaseFirestoreSupport {
   //     "$key.rate": rate.toJson(),
   //   });
   // }
+  Stream<Map<String, dynamic>?> listenMerchantSchedule({required int id}) {
+    print(id.toString());
+    return FirebaseFirestore.instance
+        .collection('store-schedule')
+        .doc(id.toString())
+        .snapshots()
+        .map((snapshot) => snapshot.data());
+  }
+
   Stream<List<CartModel>> listenToCart({required int userID}) {
     return cartCollection
         .where('cart.customer_id', isEqualTo: userID.toInt())
         .snapshots()
         .map((snapshot) => convertCartSnapshot(snapshot));
+  }
+
+  Map<String, dynamic>? convertOperatingDay(DocumentSnapshot snapshot) {
+    try {
+      final d = snapshot.data() as Map<String, dynamic>;
+    } catch (e) {
+      return null;
+    }
   }
 
   List<CartModel> convertCartSnapshot(QuerySnapshot snapshot) {

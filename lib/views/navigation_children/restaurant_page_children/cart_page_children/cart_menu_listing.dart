@@ -672,449 +672,478 @@ class CartMenuListingState extends ConsumerState<CartMenuListing>
                   physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (_, i) {
                     final CartModel model = cartData[i];
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CustomRadioButton(
-                          enabled: loc != null,
-                          disabledMessage:
-                              "Please enable location to calculate estimated delivery",
-                          removeButton:
-                              cartData.length == 1 ||
-                              !model.merchant.city.mergedIds.contains(
-                                loc?.cityID,
-                              ),
-                          currentState: selectedCartModel == model,
-                          callback: (bool f) async {
-                            // final bool isGranted =
-                            //     await _locationPermission
-                            //         .locationIsGranted;
-                            if (loc == null) {
-                              Fluttertoast.showToast(
-                                msg:
-                                    "Please select address to calculate estimated delivery",
-                              );
-                              return;
-                            } else if (!model.merchant.city.mergedIds.contains(
-                              loc.cityID,
-                            )) {
-                              await showGeneralDialog(
-                                context: context,
-                                barrierColor: Colors.black12,
-                                transitionBuilder: (context, a1, a2, child) =>
-                                    FadeTransition(
-                                      opacity: a1,
-                                      child: ScaleTransition(
-                                        scale: a1,
-                                        child: child,
-                                      ),
-                                    ),
-                                barrierDismissible: true,
-                                barrierLabel: "",
-                                transitionDuration: 300.ms,
-                                pageBuilder: (context, a1, a2) =>
-                                    AlertDialog.adaptive(
-                                      backgroundColor: Colors.white,
-                                      title: Text("Address Mismatch!"),
-                                      contentTextStyle: TextStyle(
-                                        fontFamily: "Poppins",
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                      content: Text(
-                                        "Merchant and your selected address are in different cities. Kindly update your selected address and make sure it matches with merchant's city.",
-                                      ),
-                                      actions: [
-                                        AdaptiveDialogButton(
-                                          onPressed: () {
-                                            Navigator.of(context).pop();
-                                          },
-                                          child: Text("OK"),
+                    return StreamBuilder(
+                      stream: _firestore.listenMerchantSchedule(
+                        id: model.merchant.id,
+                      ),
+                      builder: (context, asyncSnapshot) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            CustomRadioButton(
+                              enabled: loc != null,
+                              disabledMessage:
+                                  "Please enable location to calculate estimated delivery",
+                              removeButton:
+                                  cartData.length == 1 ||
+                                  !model.merchant.city.mergedIds.contains(
+                                    loc?.cityID,
+                                  ),
+                              currentState: selectedCartModel == model,
+                              callback: (bool f) async {
+                                // final bool isGranted =
+                                //     await _locationPermission
+                                //         .locationIsGranted;
+                                if (loc == null) {
+                                  Fluttertoast.showToast(
+                                    msg:
+                                        "Please select address to calculate estimated delivery",
+                                  );
+                                  return;
+                                } else if (!model.merchant.city.mergedIds
+                                    .contains(loc.cityID)) {
+                                  await showGeneralDialog(
+                                    context: context,
+                                    barrierColor: Colors.black12,
+                                    transitionBuilder:
+                                        (context, a1, a2, child) =>
+                                            FadeTransition(
+                                              opacity: a1,
+                                              child: ScaleTransition(
+                                                scale: a1,
+                                                child: child,
+                                              ),
+                                            ),
+                                    barrierDismissible: true,
+                                    barrierLabel: "",
+                                    transitionDuration: 300.ms,
+                                    pageBuilder: (context, a1, a2) =>
+                                        AlertDialog.adaptive(
+                                          backgroundColor: Colors.white,
+                                          title: Text("Address Mismatch!"),
+                                          contentTextStyle: TextStyle(
+                                            fontFamily: "Poppins",
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                          content: Text(
+                                            "Merchant and your selected address are in different cities. Kindly update your selected address and make sure it matches with merchant's city.",
+                                          ),
+                                          actions: [
+                                            AdaptiveDialogButton(
+                                              onPressed: () {
+                                                Navigator.of(context).pop();
+                                              },
+                                              child: Text("OK"),
+                                            ),
+                                          ],
                                         ),
-                                      ],
-                                    ),
-                              );
-                              return;
-                            }
-                            selectedCartModel = model;
-                            deliveryDate =
-                                selectedCartModel!.merchant
-                                        .determineOrderTime() >
-                                    0
-                                ? DateTime.now().add(
-                                    getNextOperatingDay(
-                                      selectedCartModel!.merchant,
-                                    ).days,
-                                  )
-                                : DateTime.now();
-                            deliveryTime =
-                                selectedCartModel!.merchant
-                                        .determineOrderTime() >
-                                    0
-                                ? selectedCartModel!.merchant.operatingDays
-                                      .where(
-                                        (e) =>
-                                            e.day ==
-                                            DateTime.now()
-                                                .add(
-                                                  getNextOperatingDay(
-                                                    selectedCartModel!.merchant,
-                                                  ).days,
-                                                )
-                                                .weekday,
+                                  );
+                                  return;
+                                }
+                                selectedCartModel = model;
+                                deliveryDate =
+                                    selectedCartModel!.merchant
+                                            .determineOrderTime(
+                                              ffStoreSchedule:
+                                                  asyncSnapshot.data,
+                                            ) >
+                                        0
+                                    ? DateTime.now().add(
+                                        getNextOperatingDay(
+                                          selectedCartModel!.merchant,
+                                        ).days,
                                       )
-                                      .first
-                                      .startTime
-                                : TimeOfDay.now();
-                            next = getNextOperatingDay(
-                              selectedCartModel!.merchant,
-                            );
-                            orderTime = determineOrderTime(
-                              selectedCartModel!.merchant,
-                            );
-                            isPreorder = orderTime! > 0;
-                            selectedCartModel = model;
-                            final double subtotal = calculateTotalSubtotal(
-                              model,
-                            );
-                            // final double total = cal
-                            final double deliveryFee = calculateDeliveryFee(
-                              store: model.merchant.coordinates,
-                            );
-                            final f = DeliveryPricing(
-                              totalItemMarkup: _calculateTotalMarkups(
-                                selectedCartModel!,
-                                markUpRate,
-                              ),
-                              promoCode: "",
-                              deliveryFee: selectedDeliveryType.id == 1
-                                  ? deliveryFee
-                                  : 0,
-                              promoDeduction: 0,
-                              subtotal: subtotal,
-                              total: subtotal + deliveryFee,
-                            );
-                            selectedPricing = f;
-
-                            setState(() {});
-                          },
-                          label: model.merchant.name,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w500,
-                            fontSize: 18,
-                          ),
-                        ),
-                        // Text(
-                        //   model.merchant.name,
-
-                        // ),
-                        const Gap(10),
-                        ListView.separated(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemBuilder: (_, index) {
-                            final CartItem item = model.items[index];
-                            return Slidable(
-                              closeOnScroll: true,
-                              endActionPane: ActionPane(
-                                motion: ScrollMotion(),
-                                children: [
-                                  SlidableAction(
-                                    onPressed: (context) async {
-                                      await _api.delete(item.cartID);
-                                      // ref.invalidate(futureCartProvider);
-                                    },
-                                    backgroundColor: red,
-                                    foregroundColor: Colors.white,
-                                    label: "Remove item",
-                                    icon: Icons.delete_outline,
+                                    : DateTime.now();
+                                deliveryTime =
+                                    selectedCartModel!.merchant
+                                            .determineOrderTime(
+                                              ffStoreSchedule:
+                                                  asyncSnapshot.data,
+                                            ) >
+                                        0
+                                    ? selectedCartModel!.merchant.operatingDays
+                                          .where(
+                                            (e) =>
+                                                e.day ==
+                                                DateTime.now()
+                                                    .add(
+                                                      getNextOperatingDay(
+                                                        selectedCartModel!
+                                                            .merchant,
+                                                      ).days,
+                                                    )
+                                                    .weekday,
+                                          )
+                                          .first
+                                          .startTime
+                                    : TimeOfDay.now();
+                                next = getNextOperatingDay(
+                                  selectedCartModel!.merchant,
+                                );
+                                orderTime = determineOrderTime(
+                                  selectedCartModel!.merchant,
+                                );
+                                isPreorder = orderTime! > 0;
+                                selectedCartModel = model;
+                                final double subtotal = calculateTotalSubtotal(
+                                  model,
+                                );
+                                // final double total = cal
+                                final double deliveryFee = calculateDeliveryFee(
+                                  store: model.merchant.coordinates,
+                                );
+                                final f = DeliveryPricing(
+                                  totalItemMarkup: _calculateTotalMarkups(
+                                    selectedCartModel!,
+                                    markUpRate,
                                   ),
-                                ],
+                                  promoCode: "",
+                                  deliveryFee: selectedDeliveryType.id == 1
+                                      ? deliveryFee
+                                      : 0,
+                                  promoDeduction: 0,
+                                  subtotal: subtotal,
+                                  total: subtotal + deliveryFee,
+                                );
+                                selectedPricing = f;
+
+                                setState(() {});
+                              },
+                              label: model.merchant.name,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w500,
+                                fontSize: 18,
                               ),
-                              startActionPane: ActionPane(
-                                motion: ScrollMotion(),
-                                children: [
-                                  SlidableAction(
-                                    onPressed: (context) async {
-                                      await _api.delete(item.cartID);
-                                      // ref.invalidate(futureCartProvider);
-                                    },
-                                    backgroundColor: red,
-                                    foregroundColor: Colors.white,
-                                    label: "Remove item",
-                                    icon: Icons.delete_outline,
-                                  ),
-                                ],
-                              ),
-                              child: Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: !isPreorder && item.orderType.id == 2
-                                      ? Border.all(color: red)
-                                      : null,
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    if (!isPreorder &&
-                                        item.orderType.id == 2) ...{
-                                      Text(
-                                        "This item is for pre-order only",
-                                        style: TextStyle(
-                                          color: red,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w500,
-                                        ),
+                            ),
+                            // Text(
+                            //   model.merchant.name,
+
+                            // ),
+                            const Gap(10),
+                            ListView.separated(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemBuilder: (_, index) {
+                                final CartItem item = model.items[index];
+                                return Slidable(
+                                  closeOnScroll: true,
+                                  endActionPane: ActionPane(
+                                    motion: ScrollMotion(),
+                                    children: [
+                                      SlidableAction(
+                                        onPressed: (context) async {
+                                          await _api.delete(item.cartID);
+                                          // ref.invalidate(futureCartProvider);
+                                        },
+                                        backgroundColor: red,
+                                        foregroundColor: Colors.white,
+                                        label: "Remove item",
+                                        icon: Icons.delete_outline,
                                       ),
-                                      const Gap(5),
-                                    },
-                                    Row(
+                                    ],
+                                  ),
+                                  startActionPane: ActionPane(
+                                    motion: ScrollMotion(),
+                                    children: [
+                                      SlidableAction(
+                                        onPressed: (context) async {
+                                          await _api.delete(item.cartID);
+                                          // ref.invalidate(futureCartProvider);
+                                        },
+                                        backgroundColor: red,
+                                        foregroundColor: Colors.white,
+                                        label: "Remove item",
+                                        icon: Icons.delete_outline,
+                                      ),
+                                    ],
+                                  ),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(10),
+                                      border:
+                                          !isPreorder && item.orderType.id == 2
+                                          ? Border.all(color: red)
+                                          : null,
+                                    ),
+                                    child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        // Text(
-                                        //   "${item.quantity}x",
-                                        //   style: TextStyle(
-                                        //     fontSize: 18,
-                                        //     height: 1,
-                                        //     fontWeight: FontWeight.w500,
-                                        //   ),
-                                        // ),
-                                        // const Gap(10),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                item.menuName,
-                                                overflow: TextOverflow.ellipsis,
-                                                maxLines: 1,
-                                                style: TextStyle(
-                                                  fontSize: 15,
-                                                  fontWeight: FontWeight.w500,
-                                                ),
-                                              ),
-                                              if (item.selectedVariant !=
-                                                  null) ...{
-                                                Text(
-                                                  "(${item.selectedVariant?.name.capitalizeWords()})",
-                                                  style: TextStyle(
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: ColorPalette.sgrey
-                                                        .darken(.2),
-                                                  ),
-                                                ),
-                                              },
-                                              if (item.options.isNotEmpty) ...{
-                                                Text(
-                                                  item.options
-                                                      .map((e) {
-                                                        if (e
-                                                            .options
-                                                            .isNotEmpty) {
-                                                          return "${e.name}: ${e.options.map((x) => "${x.name}${x.suboption != null ? "-${x.suboption!.name}" : ""}")}";
-                                                        }
-                                                        return '';
-                                                      })
-                                                      .toList()
-                                                      .where(
-                                                        (e) => e.isNotEmpty,
-                                                      )
-                                                      .join(', '),
-                                                  maxLines: 2,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: TextStyle(
-                                                    fontSize: 12,
-                                                    color: grey.darken(.2),
-                                                  ),
-                                                ),
-                                                const Gap(5),
-                                              },
-                                              // if (item.description
-                                              //     .isNotEmpty) ...{
-                                              //   Text(
-                                              //     item.description,
-                                              // maxLines: 1,
-                                              // overflow: TextOverflow
-                                              //     .ellipsis,
-                                              // style: TextStyle(
-                                              //   fontSize: 12,
-                                              //   color: grey,
-                                              // ),
-                                              //   ),
-                                              // },
-                                              if (item
-                                                  .instruction
-                                                  .isNotEmpty) ...{
-                                                Text(
-                                                  "\"${item.instruction.capitalize()}\"",
-                                                  style: TextStyle(
-                                                    fontSize: 12,
-                                                    color: ColorPalette.sgrey
-                                                        .darken(.2),
-                                                    fontWeight: FontWeight.w500,
-                                                  ),
-                                                ),
-                                                const Gap(5),
-                                              },
-                                            ],
-                                          ),
-                                        ),
-                                        if (!item.photoUrl.contains(
-                                          "placeholder",
-                                        )) ...{
-                                          const Gap(10),
-                                          ClipRRect(
-                                            borderRadius: BorderRadius.circular(
-                                              10,
-                                            ),
-                                            child: CachedNetworkImage(
-                                              imageUrl: item.photoUrl,
-                                              height: 70,
-                                              width: 70,
-                                              fit: BoxFit.cover,
+                                        if (!isPreorder &&
+                                            item.orderType.id == 2) ...{
+                                          Text(
+                                            "This item is for pre-order only",
+                                            style: TextStyle(
+                                              color: red,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w500,
                                             ),
                                           ),
+                                          const Gap(5),
                                         },
-                                      ],
-                                    ),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.end,
-                                      children: [
-                                        Column(
+                                        Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
-                                            QuantityButton(
-                                              onDelete: () async {
-                                                await _api.delete(item.cartID);
-                                                // ref.invalidate(
-                                                //     futureCartProvider);
-                                              },
-                                              fontSize: 14,
-                                              callback: (s) async {
-                                                item.quantity = s;
-                                                // final ReceivePort subtotalPort =
-                                                //     ReceivePort();
-                                                // await Isolate.spawn(
-                                                //     entryPoint,
-                                                //     PortAndVal<CartModel>(
-                                                //         port:
-                                                //             subtotalPort.sendPort,
-                                                //         value: model));
-                                                final double subtotal =
-                                                    calculateTotalSubtotal(
-                                                      model,
-                                                    );
-                                                // final double total = cal
-                                                final double deliveryFee =
-                                                    calculateDeliveryFee(
-                                                      store: model
-                                                          .merchant
-                                                          .coordinates,
-                                                    );
-                                                final f = DeliveryPricing(
-                                                  totalItemMarkup:
-                                                      _calculateTotalMarkups(
-                                                        model,
-                                                        markUpRate,
+                                            // Text(
+                                            //   "${item.quantity}x",
+                                            //   style: TextStyle(
+                                            //     fontSize: 18,
+                                            //     height: 1,
+                                            //     fontWeight: FontWeight.w500,
+                                            //   ),
+                                            // ),
+                                            // const Gap(10),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    item.menuName,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    maxLines: 1,
+                                                    style: TextStyle(
+                                                      fontSize: 15,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                    ),
+                                                  ),
+                                                  if (item.selectedVariant !=
+                                                      null) ...{
+                                                    Text(
+                                                      "(${item.selectedVariant?.name.capitalizeWords()})",
+                                                      style: TextStyle(
+                                                        fontSize: 12,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                        color: ColorPalette
+                                                            .sgrey
+                                                            .darken(.2),
                                                       ),
-                                                  promoCode: "",
-                                                  deliveryFee:
-                                                      selectedDeliveryType.id ==
-                                                          1
-                                                      ? deliveryFee
-                                                      : 0,
-                                                  promoDeduction: 0,
-                                                  subtotal: subtotal,
-                                                  total: subtotal + deliveryFee,
-                                                );
-                                                selectedPricing = f;
-                                                await _api.updateQuantity(
-                                                  item.cartID,
-                                                  s,
-                                                );
-
-                                                setState(() {});
-                                              },
-                                              value: item.quantity,
-                                              limit: item.quantityLimit,
+                                                    ),
+                                                  },
+                                                  if (item
+                                                      .options
+                                                      .isNotEmpty) ...{
+                                                    Text(
+                                                      item.options
+                                                          .map((e) {
+                                                            if (e
+                                                                .options
+                                                                .isNotEmpty) {
+                                                              return "${e.name}: ${e.options.map((x) => "${x.name}${x.suboption != null ? "-${x.suboption!.name}" : ""}")}";
+                                                            }
+                                                            return '';
+                                                          })
+                                                          .toList()
+                                                          .where(
+                                                            (e) => e.isNotEmpty,
+                                                          )
+                                                          .join(', '),
+                                                      maxLines: 2,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: TextStyle(
+                                                        fontSize: 12,
+                                                        color: grey.darken(.2),
+                                                      ),
+                                                    ),
+                                                    const Gap(5),
+                                                  },
+                                                  // if (item.description
+                                                  //     .isNotEmpty) ...{
+                                                  //   Text(
+                                                  //     item.description,
+                                                  // maxLines: 1,
+                                                  // overflow: TextOverflow
+                                                  //     .ellipsis,
+                                                  // style: TextStyle(
+                                                  //   fontSize: 12,
+                                                  //   color: grey,
+                                                  // ),
+                                                  //   ),
+                                                  // },
+                                                  if (item
+                                                      .instruction
+                                                      .isNotEmpty) ...{
+                                                    Text(
+                                                      "\"${item.instruction.capitalize()}\"",
+                                                      style: TextStyle(
+                                                        fontSize: 12,
+                                                        color: ColorPalette
+                                                            .sgrey
+                                                            .darken(.2),
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                      ),
+                                                    ),
+                                                    const Gap(5),
+                                                  },
+                                                ],
+                                              ),
                                             ),
-                                            if (item.quantityLimit ==
-                                                item.quantity) ...{
-                                              // const Gap(5),
-                                              Text(
-                                                "Maximum quantity limit reached.",
-                                                style: TextStyle(
-                                                  color: ColorPalette.sred,
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w500,
+                                            if (!item.photoUrl.contains(
+                                              "placeholder",
+                                            )) ...{
+                                              const Gap(10),
+                                              ClipRRect(
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
+                                                child: CachedNetworkImage(
+                                                  imageUrl: item.photoUrl,
+                                                  height: 70,
+                                                  width: 70,
+                                                  fit: BoxFit.cover,
                                                 ),
                                               ),
                                             },
                                           ],
                                         ),
-                                        Text(
-                                          (_calculateSubtotal(
-                                            selectedDeliveryType.id == 1
-                                                ? markUpRate
-                                                : 0,
-                                            item,
-                                          )).toAmount(),
-                                          // "₱ ${((item.rawPrice * (1 + markUpRate)).ceil() * item.quantity).toStringAsFixed(2)}",
-                                          style: TextStyle(
-                                            fontFamily: "",
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                          ),
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.end,
+                                          children: [
+                                            Column(
+                                              children: [
+                                                QuantityButton(
+                                                  onDelete: () async {
+                                                    await _api.delete(
+                                                      item.cartID,
+                                                    );
+                                                    // ref.invalidate(
+                                                    //     futureCartProvider);
+                                                  },
+                                                  fontSize: 14,
+                                                  callback: (s) async {
+                                                    item.quantity = s;
+                                                    // final ReceivePort subtotalPort =
+                                                    //     ReceivePort();
+                                                    // await Isolate.spawn(
+                                                    //     entryPoint,
+                                                    //     PortAndVal<CartModel>(
+                                                    //         port:
+                                                    //             subtotalPort.sendPort,
+                                                    //         value: model));
+                                                    final double subtotal =
+                                                        calculateTotalSubtotal(
+                                                          model,
+                                                        );
+                                                    // final double total = cal
+                                                    final double deliveryFee =
+                                                        calculateDeliveryFee(
+                                                          store: model
+                                                              .merchant
+                                                              .coordinates,
+                                                        );
+                                                    final f = DeliveryPricing(
+                                                      totalItemMarkup:
+                                                          _calculateTotalMarkups(
+                                                            model,
+                                                            markUpRate,
+                                                          ),
+                                                      promoCode: "",
+                                                      deliveryFee:
+                                                          selectedDeliveryType
+                                                                  .id ==
+                                                              1
+                                                          ? deliveryFee
+                                                          : 0,
+                                                      promoDeduction: 0,
+                                                      subtotal: subtotal,
+                                                      total:
+                                                          subtotal +
+                                                          deliveryFee,
+                                                    );
+                                                    selectedPricing = f;
+                                                    await _api.updateQuantity(
+                                                      item.cartID,
+                                                      s,
+                                                    );
+
+                                                    setState(() {});
+                                                  },
+                                                  value: item.quantity,
+                                                  limit: item.quantityLimit,
+                                                ),
+                                                if (item.quantityLimit ==
+                                                    item.quantity) ...{
+                                                  // const Gap(5),
+                                                  Text(
+                                                    "Maximum quantity limit reached.",
+                                                    style: TextStyle(
+                                                      color: ColorPalette.sred,
+                                                      fontSize: 12,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                    ),
+                                                  ),
+                                                },
+                                              ],
+                                            ),
+                                            Text(
+                                              (_calculateSubtotal(
+                                                selectedDeliveryType.id == 1
+                                                    ? markUpRate
+                                                    : 0,
+                                                item,
+                                              )).toAmount(),
+                                              // "₱ ${((item.rawPrice * (1 + markUpRate)).ceil() * item.quantity).toStringAsFixed(2)}",
+                                              style: TextStyle(
+                                                fontFamily: "",
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                            // TextButton.icon(
+                                            //   style: ButtonStyle(
+                                            //     iconColor:
+                                            //         WidgetStatePropertyAll(
+                                            //             orangePalette),
+                                            //     foregroundColor:
+                                            //         WidgetStatePropertyAll(
+                                            //             orangePalette),
+                                            //     shape: WidgetStatePropertyAll(
+                                            //       RoundedRectangleBorder(
+                                            //         side: BorderSide(
+                                            //             color: orangePalette
+                                            //                 .hasOpacity(.2)),
+                                            //         borderRadius:
+                                            //             BorderRadius.circular(
+                                            //                 6),
+                                            //       ),
+                                            //     ),
+                                            //   ),
+                                            //   onPressed: () async {
+                                            // await _api
+                                            //     .delete(item.cartID);
+                                            // ref.invalidate(
+                                            //     futureCartProvider);
+                                            //   },
+                                            //   label: Text("REMOVE"),
+                                            //   icon: Icon(
+                                            //     Icons.delete_forever,
+                                            //   ),
+                                            // ),
+                                          ],
                                         ),
-                                        // TextButton.icon(
-                                        //   style: ButtonStyle(
-                                        //     iconColor:
-                                        //         WidgetStatePropertyAll(
-                                        //             orangePalette),
-                                        //     foregroundColor:
-                                        //         WidgetStatePropertyAll(
-                                        //             orangePalette),
-                                        //     shape: WidgetStatePropertyAll(
-                                        //       RoundedRectangleBorder(
-                                        //         side: BorderSide(
-                                        //             color: orangePalette
-                                        //                 .hasOpacity(.2)),
-                                        //         borderRadius:
-                                        //             BorderRadius.circular(
-                                        //                 6),
-                                        //       ),
-                                        //     ),
-                                        //   ),
-                                        //   onPressed: () async {
-                                        // await _api
-                                        //     .delete(item.cartID);
-                                        // ref.invalidate(
-                                        //     futureCartProvider);
-                                        //   },
-                                        //   label: Text("REMOVE"),
-                                        //   icon: Icon(
-                                        //     Icons.delete_forever,
-                                        //   ),
-                                        // ),
                                       ],
                                     ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                          separatorBuilder: (_, i) =>
-                              Divider(color: grey, thickness: .5),
-                          itemCount: model.items.length,
-                        ),
-                      ],
+                                  ),
+                                );
+                              },
+                              separatorBuilder: (_, i) =>
+                                  Divider(color: grey, thickness: .5),
+                              itemCount: model.items.length,
+                            ),
+                          ],
+                        );
+                      },
                     );
                   },
                   separatorBuilder: (_, i) => Divider(color: Colors.black12),

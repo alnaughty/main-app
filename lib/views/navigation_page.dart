@@ -188,7 +188,7 @@ class _NavigationPageState extends ConsumerState<NavigationPage>
     final currentCity = ref.watch(currentCityProvider);
     final Size size = MediaQuery.of(context).size;
     final List<UserAddress>? addresses = ref.watch(addressChoiceProvider);
-    final restaurants = ref.watch(navigationRestaurantFutureProvider(0));
+    final restaurants = ref.watch(navigationRestaurantFutureProvider(1));
     // final bool showAddress = ref.watch(addressVisibilityProvider);
     final appbarTag = 'navigation-appbar-$msEpoch';
     ref.watch(currentActiveRiders);
