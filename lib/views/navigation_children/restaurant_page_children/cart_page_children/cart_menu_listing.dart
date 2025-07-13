@@ -38,6 +38,7 @@ import 'package:nomnom/models/user/user_address.dart';
 import 'package:nomnom/providers/app_providers.dart';
 import 'package:nomnom/providers/user_providers.dart';
 import 'package:nomnom/services/api/cart_api.dart';
+import 'package:nomnom/services/api/store_api.dart';
 import 'package:nomnom/services/app_service/location_permission.dart';
 import 'package:nomnom/services/firebase/firebase_firestore_support.dart';
 import 'package:nomnom/views/navigation_children/drawer_display.dart';
@@ -1296,7 +1297,32 @@ class CartMenuListingState extends ConsumerState<CartMenuListing>
                               MaterialPageRoute(
                                 builder: (context) => MerchantPromoCodes(
                                   merchantID: selectedCartModel!.merchant.id,
-                                  onPromoSelected: (PromoModel promo) {
+                                  onPromoSelected: (PromoModel promo) async {
+                                    ref
+                                        .read(cartLoadingProvider.notifier)
+                                        .update((r) => true);
+                                    final StoreApi _promoApi = StoreApi();
+                                    final bool isValidPromo = await _promoApi
+                                        .checkPromo(
+                                          cartIds: selectedCartModel!.items
+                                              .map((e) => e.cartID)
+                                              .toList(),
+                                          promoCode: promo.promoCode,
+                                        );
+                                    if (!isValidPromo) {
+                                      Fluttertoast.showToast(
+                                        msg:
+                                            "Promo is not valid for your items",
+                                      );
+                                      ref
+                                          .read(cartLoadingProvider.notifier)
+                                          .update((r) => false);
+                                      return;
+                                    }
+                                    ref
+                                        .read(cartLoadingProvider.notifier)
+                                        .update((r) => false);
+                                    print(promo.isAllItems);
                                     if (selectedPricing!.subtotal >=
                                         promo.minimumOrderAmount) {
                                       String code = "";
@@ -1307,49 +1333,118 @@ class CartMenuListingState extends ConsumerState<CartMenuListing>
                                       selectedPricing!.promoDeduction =
                                           promoDeduction;
                                       selectedPricing!.total = total;
-                                      if (promo.promoType == 1) {
-                                        //deduct delivery fee
-                                        total -= selectedPricing!.deliveryFee;
-                                        double tempDF =
-                                            selectedPricing!.deliveryFee;
-                                        if (promo.valueType == 1) {
-                                          tempDF -= promo.value;
-                                          promoDeduction = promo.value;
+                                      if (promo.isAllItems == 0) {
+                                        final List<int> itemIDs =
+                                            selectedCartModel!.items
+                                                .map((e) => e.menuId)
+                                                .toList();
+
+                                        if (selectedCartModel!.items
+                                            .map((e) => e.menuId)
+                                            .toList()
+                                            .every(
+                                              (e) => promo.items.contains(e),
+                                            )) {
+                                          if (promo.promoType == 1) {
+                                            //deduct delivery fee
+                                            total -=
+                                                selectedPricing!.deliveryFee;
+                                            double tempDF =
+                                                selectedPricing!.deliveryFee;
+                                            if (promo.valueType == 1) {
+                                              tempDF -= promo.value;
+                                              promoDeduction = promo.value;
+                                            } else {
+                                              promoDeduction =
+                                                  (tempDF *
+                                                  (promo.value / 100));
+                                              tempDF = tempDF - promoDeduction;
+                                            }
+                                            total += tempDF;
+                                          } else if (promo.promoType == 2) {
+                                            // deduct subtotal
+                                            total -= selectedPricing!.subtotal;
+                                            double tempSubtotal =
+                                                selectedPricing!.subtotal;
+                                            if (promo.valueType == 1) {
+                                              tempSubtotal -= promo.value;
+                                              promoDeduction = promo.value;
+                                            } else {
+                                              promoDeduction =
+                                                  (tempSubtotal *
+                                                  (promo.value / 100));
+                                              tempSubtotal =
+                                                  tempSubtotal - promoDeduction;
+                                            }
+                                            total += tempSubtotal;
+                                          } else {
+                                            double tempTotal = total;
+                                            // deduct total
+                                            if (promo.valueType == 1) {
+                                              tempTotal -= promo.value;
+                                              promoDeduction = promo.value;
+                                            } else {
+                                              promoDeduction =
+                                                  (tempTotal *
+                                                  (promo.value / 100));
+                                              tempTotal =
+                                                  tempTotal - promoDeduction;
+                                            }
+                                            total = tempTotal;
+                                          }
                                         } else {
-                                          promoDeduction =
-                                              (tempDF * (promo.value / 100));
-                                          tempDF = tempDF - promoDeduction;
+                                          Fluttertoast.showToast(
+                                            msg:
+                                                "Selected items contains item that are not included in the promo",
+                                          );
+                                          return;
                                         }
-                                        total += tempDF;
-                                      } else if (promo.promoType == 2) {
-                                        // deduct subtotal
-                                        total -= selectedPricing!.subtotal;
-                                        double tempSubtotal =
-                                            selectedPricing!.subtotal;
-                                        if (promo.valueType == 1) {
-                                          tempSubtotal -= promo.value;
-                                          promoDeduction = promo.value;
-                                        } else {
-                                          promoDeduction =
-                                              (tempSubtotal *
-                                              (promo.value / 100));
-                                          tempSubtotal =
-                                              tempSubtotal - promoDeduction;
-                                        }
-                                        total += tempSubtotal;
                                       } else {
-                                        double tempTotal = total;
-                                        // deduct total
-                                        if (promo.valueType == 1) {
-                                          tempTotal -= promo.value;
-                                          promoDeduction = promo.value;
+                                        if (promo.promoType == 1) {
+                                          //deduct delivery fee
+                                          total -= selectedPricing!.deliveryFee;
+                                          double tempDF =
+                                              selectedPricing!.deliveryFee;
+                                          if (promo.valueType == 1) {
+                                            tempDF -= promo.value;
+                                            promoDeduction = promo.value;
+                                          } else {
+                                            promoDeduction =
+                                                (tempDF * (promo.value / 100));
+                                            tempDF = tempDF - promoDeduction;
+                                          }
+                                          total += tempDF;
+                                        } else if (promo.promoType == 2) {
+                                          // deduct subtotal
+                                          total -= selectedPricing!.subtotal;
+                                          double tempSubtotal =
+                                              selectedPricing!.subtotal;
+                                          if (promo.valueType == 1) {
+                                            tempSubtotal -= promo.value;
+                                            promoDeduction = promo.value;
+                                          } else {
+                                            promoDeduction =
+                                                (tempSubtotal *
+                                                (promo.value / 100));
+                                            tempSubtotal =
+                                                tempSubtotal - promoDeduction;
+                                          }
+                                          total += tempSubtotal;
                                         } else {
-                                          promoDeduction =
-                                              (tempTotal * (promo.value / 100));
-                                          tempTotal =
-                                              tempTotal - promoDeduction;
+                                          double tempTotal = total;
+                                          // deduct total
+                                          if (promo.valueType == 1) {
+                                            tempTotal -= promo.value;
+                                            promoDeduction = promo.value;
+                                          } else {
+                                            promoDeduction =
+                                                (tempTotal *
+                                                (promo.value / 100));
+                                            tempTotal =
+                                                tempTotal - promoDeduction;
+                                          }
+                                          total = tempTotal;
                                         }
-                                        total = tempTotal;
                                       }
 
                                       setState(() {
@@ -1359,7 +1454,8 @@ class CartMenuListingState extends ConsumerState<CartMenuListing>
                                         selectedPricing!.promoDeduction =
                                             promoDeduction;
                                       });
-                                    } else {
+                                    } else if (selectedPricing!.subtotal <
+                                        promo.minimumOrderAmount) {
                                       Fluttertoast.showToast(
                                         msg: "Minimum order not reached",
                                       );
@@ -1529,13 +1625,15 @@ class CartMenuListingState extends ConsumerState<CartMenuListing>
                                   ),
                                 ),
                                 const Gap(10),
-                                IconButton.filled(
+                                IconButton(
                                   // visualDensity: VisualDensity(),
                                   color: ColorPalette.orange,
-                                  onPressed: () {},
+                                  onPressed: () async {
+                                    ref.invalidate(currentActiveRiders);
+                                  },
                                   icon: Icon(
                                     Icons.refresh,
-                                    color: Colors.white,
+                                    color: ColorPalette.orange,
                                   ),
                                 ),
                                 // MaterialButton(

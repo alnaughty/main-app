@@ -84,9 +84,7 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage>
   @override
   Widget build(BuildContext context) {
     final UserAddress? myLocation = ref.watch(currentLocationProvider);
-    final restaurantResult = ref.watch(
-      navigationRestaurantFutureProvider(widget.serviceID),
-    );
+    final restaurantResult = ref.watch(navigationRestaurantFutureProvider(1));
     final List<UserAddress>? addresses = ref.watch(addressChoiceProvider);
     // final List<Merchant> storeListing = ref.watch(navigationRestaurantProvider);
     final Size size = MediaQuery.of(context).size;
@@ -469,74 +467,7 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage>
                                   if (rateComparison != 0) {
                                     return rateComparison;
                                   }
-
-                                  // Step 3: If rating is the same, sort alphabetically by name
                                   return a.name.compareTo(b.name);
-                                  // // Step 1: Open stores come first
-                                  // if (a.currentSchedule.isOpen !=
-                                  //     b.currentSchedule.isOpen) {
-                                  //   return b.currentSchedule.isOpen
-                                  //       .compareTo(a.currentSchedule.isOpen);
-                                  // }
-
-                                  // // Step 2: If both are open, sort by startTime (earlier time first)
-                                  // if (a.currentSchedule.isOpen &&
-                                  //     b.currentSchedule.isOpen) {
-                                  //   final startTimeComparison = a
-                                  //       .currentSchedule.startTime
-                                  //       .compareTo(b.currentSchedule.startTime);
-                                  //   if (startTimeComparison != 0)
-                                  //     return startTimeComparison;
-
-                                  //   // Step 3: If startTime is the same, sort by rating (higher rating first)
-                                  //   final ratingComparison = b
-                                  //       .rating.averageRating
-                                  //       .compareTo(a.rating.averageRating);
-                                  //   if (ratingComparison != 0)
-                                  //     return ratingComparison;
-
-                                  //   // Step 4: If rating is the same, sort alphabetically by name
-                                  //   return a.name.compareTo(b.name);
-                                  // }
-
-                                  // // Step 5: If both are closed, keep them in the original order (or adjust as needed)
-                                  // return 0;
-                                  // if (a.currentSchedule.isOpen !=
-                                  //     b.currentSchedule.isOpen) {
-                                  //
-                                  //   // return b.currentSchedule.isOpen
-                                  //   //     .compareTo(a.currentSchedule.isOpen);
-                                  // }
-                                  // // Step 2: If both are closed, sort by rating (higher rating first)
-                                  // if (!a.currentSchedule.isOpen &&
-                                  //     !b.currentSchedule.isOpen) {
-                                  //   final ratingComparison = b
-                                  //       .rating.averageRating
-                                  //       .compareTo(a.rating.averageRating);
-                                  //   if (ratingComparison != 0) {
-                                  //     return ratingComparison;
-                                  //   }
-
-                                  //   // Step 3: If same rating, sort alphabetically
-                                  //   return a.name.compareTo(b.name);
-                                  // }
-                                  // return 0;
-
-                                  // int rateVal = a.rating.averageRating
-                                  //     .compareTo(b.rating.averageRating);
-                                  // if (rateVal == 1) {
-                                  //   return rateVal;
-                                  // }
-                                  // int nameVal = a.name.compareTo(b.name);
-                                  // if (nameVal == 1) {
-                                  //   return nameVal;
-                                  // }
-                                  // int openVal = a.currentSchedule.isOpen
-                                  //     .compareTo(b.currentSchedule.isOpen);
-                                  // if (openVal == 1) {
-                                  //   return openVal;
-                                  // }
-                                  // return rateVal;
                                 });
                                 return ListView.separated(
                                   padding: EdgeInsets.zero,

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,6 +50,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with ColorPalette {
     if (token == null) {
       context.pushReplacement('/landing-page');
     } else {
+      // print("${await FirebaseAuth.instance.currentUser?.getIdToken()}");
+      print("${_cacher.getUserToken()}");
+      // ;
       final UserEx<UserModel, Exception> res = await _api.getUserDetails();
       res.fold(
         (UserModel user) {
@@ -56,6 +60,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with ColorPalette {
               user.lastname.isEmpty ||
               user.email.isEmpty ||
               (user.phoneNumber == null || user.phoneNumber!.isEmpty)) {
+            print("DD");
             context.pushReplacement("/account-completion-page", extra: user);
             return;
           }
@@ -93,6 +98,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with ColorPalette {
             context.go('/no-internet-page');
             // GO TO SOCKET PAGE
           } else {
+            print("DD LUGOD : $err");
             context.pushReplacement("/account-completion-page");
             return;
           }

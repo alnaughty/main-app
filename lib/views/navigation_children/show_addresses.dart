@@ -438,6 +438,7 @@ class _ShowAddressesState extends ConsumerState<ShowAddresses>
                           if (widget.onSelect != null) {
                             ref.invalidate(currentActiveRiders);
                             widget.onSelect!(address);
+                            ref.invalidate(newsFutureProvider);
                             // ref.read(currentCityProvider.nmt)
                           }
                           Navigator.of(context).pop();

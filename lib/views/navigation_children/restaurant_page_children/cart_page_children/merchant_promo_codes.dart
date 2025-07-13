@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
 import 'package:nomnom/app/extensions/list_ext.dart';
@@ -12,8 +14,11 @@ import 'package:nomnom/services/api/store_api.dart';
 import 'package:nomnom/views/navigation_children/drawer_children/faqs_and_support.dart';
 
 class MerchantPromoCodes extends ConsumerStatefulWidget {
-  const MerchantPromoCodes(
-      {super.key, required this.merchantID, required this.onPromoSelected});
+  const MerchantPromoCodes({
+    super.key,
+    required this.merchantID,
+    required this.onPromoSelected,
+  });
   final int merchantID;
   final ValueChanged<PromoModel> onPromoSelected;
   @override
@@ -48,8 +53,9 @@ class _MerchantPromoCodesState extends ConsumerState<MerchantPromoCodes>
     ),
   ];
   final StoreApi _api = StoreApi();
-  late final provider =
-      FutureProvider<List<CategorizedPromoModel>>((ref) async {
+  late final provider = FutureProvider<List<CategorizedPromoModel>>((
+    ref,
+  ) async {
     final res = await _api.getOngoingPromo(ids: [widget.merchantID]);
     return res.categorize();
   });
@@ -65,91 +71,90 @@ class _MerchantPromoCodesState extends ConsumerState<MerchantPromoCodes>
         backgroundColor: Colors.white,
         actions: [
           IconButton(
-              onPressed: () async {
-                await showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    builder: (_) => Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 15, horizontal: 20),
-                          decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.vertical(
-                                top: Radius.circular(20),
-                              )),
-                          child: SafeArea(
-                            top: false,
-                            child: SingleChildScrollView(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Center(
-                                    child: Container(
-                                      width: 60,
-                                      height: 5,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(6),
-                                        color: textField,
-                                      ),
-                                    ),
-                                  ),
-                                  const Gap(15),
-                                  Center(
-                                      child: Text(
-                                    "Common FAQs",
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  )),
-                                  const Gap(15),
-                                  Text(
-                                    "How to use?",
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  const Gap(5),
-                                  ListView.separated(
-                                    shrinkWrap: true,
-                                    physics:
-                                        const NeverScrollableScrollPhysics(),
-                                    itemBuilder: (_, i) {
-                                      final FAQItem item = items[i];
-                                      return Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            "${i + 1}. ${item.question}",
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                          Text(
-                                            item.answer,
-                                          )
-                                        ],
-                                      );
-                                    },
-                                    separatorBuilder: (_, i) => const Gap(10),
-                                    itemCount: items.length,
-                                  )
-                                  // Text(
-                                  //   "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse elit ligula, porta nec libero eu, dictum sodales mi. Nulla facilisi. Aenean maximus quam ac tellus condimentum varius.",
-                                  // )
-                                ],
+            onPressed: () async {
+              await showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 15,
+                    horizontal: 20,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(20),
+                    ),
+                  ),
+                  child: SafeArea(
+                    top: false,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Center(
+                            child: Container(
+                              width: 60,
+                              height: 5,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(6),
+                                color: textField,
                               ),
                             ),
                           ),
-                        ));
-              },
-              icon: Icon(
-                Icons.info,
-                color: grey,
-              ))
+                          const Gap(15),
+                          Center(
+                            child: Text(
+                              "Common FAQs",
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                          const Gap(15),
+                          Text(
+                            "How to use?",
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const Gap(5),
+                          ListView.separated(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemBuilder: (_, i) {
+                              final FAQItem item = items[i];
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    "${i + 1}. ${item.question}",
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  Text(item.answer),
+                                ],
+                              );
+                            },
+                            separatorBuilder: (_, i) => const Gap(10),
+                            itemCount: items.length,
+                          ),
+                          // Text(
+                          //   "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse elit ligula, porta nec libero eu, dictum sodales mi. Nulla facilisi. Aenean maximus quam ac tellus condimentum varius.",
+                          // )
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+            icon: Icon(Icons.info, color: grey),
+          ),
         ],
         title: Text(
           "Promo code",
@@ -168,12 +173,9 @@ class _MerchantPromoCodesState extends ConsumerState<MerchantPromoCodes>
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Image.asset(
-                    "assets/images/rider.png",
-                    height: 120,
-                  ),
+                  Image.asset("assets/images/rider.png", height: 120),
                   const Gap(20),
-                  Text("No promos generated yet.")
+                  Text("No promos generated yet."),
                 ],
               ),
             );
@@ -196,7 +198,13 @@ class _MerchantPromoCodesState extends ConsumerState<MerchantPromoCodes>
                     itemBuilder: (_, ii) {
                       final PromoModel promo = model.promos[ii];
                       return GestureDetector(
-                        onTap: () {
+                        onTap: () async {
+                          await Clipboard.setData(
+                            ClipboardData(text: promo.promoCode),
+                          );
+                          // Fluttertoast.showToast(
+                          //   msg: "Code copied to clipboard",
+                          // );
                           widget.onPromoSelected(promo);
                           Navigator.of(context).pop();
                         },
@@ -205,7 +213,9 @@ class _MerchantPromoCodesState extends ConsumerState<MerchantPromoCodes>
                           child: Container(
                             color: Colors.white,
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 20, vertical: 15),
+                              horizontal: 20,
+                              vertical: 15,
+                            ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -218,7 +228,7 @@ class _MerchantPromoCodesState extends ConsumerState<MerchantPromoCodes>
                                           ? "Free Delivery"
                                           : "Rewards: ${promo.valueType == 1 ? "₱" : ""}${promo.value.toInt()}${promo.valueType == 2 ? "%" : ""} OFF",
                                       style: TextStyle(
-                                        fontWeight: FontWeight.w500,
+                                        fontWeight: FontWeight.w600,
                                         fontSize: 18,
                                       ),
                                     ),
@@ -226,19 +236,20 @@ class _MerchantPromoCodesState extends ConsumerState<MerchantPromoCodes>
                                       "${promo.valueType == 1 ? "₱" : ""}${promo.valueType == 1 ? promo.value.toStringAsFixed(2) : promo.value.toInt()}${promo.valueType == 2 ? "%" : ""}",
                                       style: TextStyle(
                                         fontFamily: "",
-                                        fontWeight: FontWeight.w500,
+                                        fontWeight: FontWeight.w700,
                                         fontSize: 18,
                                       ),
-                                    )
+                                    ),
                                   ],
                                 ),
                                 Text(
                                   promo.promoCode,
                                   style: TextStyle(
-                                    fontWeight: FontWeight.w500,
-                                    color: grey,
+                                    fontWeight: FontWeight.w700,
+                                    color: ColorPalette.orange,
                                   ),
                                 ),
+                                // Text(format.format(promo.startDate)),
                                 const Gap(15),
                                 Row(
                                   mainAxisAlignment:
@@ -251,21 +262,19 @@ class _MerchantPromoCodesState extends ConsumerState<MerchantPromoCodes>
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontFamily: "",
-                                        fontWeight: FontWeight.w500,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                     Text(
                                       "Valid until ${format.format(promo.endDate).toLowerCase()}",
                                       style: TextStyle(
                                         fontSize: 12,
-                                        fontWeight: FontWeight.w500,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ],
                                 ),
-                                Divider(
-                                  color: textField,
-                                )
+                                Divider(color: ColorPalette.sTextField),
                               ],
                             ),
                           ),
@@ -274,7 +283,7 @@ class _MerchantPromoCodesState extends ConsumerState<MerchantPromoCodes>
                     },
                     separatorBuilder: (_, ii) => const Gap(10),
                     itemCount: model.promos.length,
-                  )
+                  ),
                 ],
               );
             },
@@ -284,10 +293,7 @@ class _MerchantPromoCodesState extends ConsumerState<MerchantPromoCodes>
         },
         error: (error, s) => Container(),
         loading: () => Center(
-          child: CustomLoader(
-            color: darkGrey,
-            label: "Fetching promo codes",
-          ),
+          child: CustomLoader(color: darkGrey, label: "Fetching promo codes"),
         ),
       ),
     );

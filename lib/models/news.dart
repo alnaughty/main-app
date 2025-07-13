@@ -78,7 +78,7 @@ class NewsModel {
       endDate: json['end_date'],
       barangay: json['barangay'],
       minimumOrderAmount: (json['minimum_order_amount'] ?? 0).toDouble(),
-      photo: json['photo'],
+      photo: json['photo_url'].toString().replaceFirst("customer.", 'back.'),
       address: json['address'],
       city: json['city'],
       coordinates: json['coordinates'],

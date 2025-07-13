@@ -31,6 +31,7 @@ class PhoneAuthService {
         verificationFailed: (err) {
           onIDCreated("");
           Fluttertoast.showToast(msg: err.message!);
+          print("FIREBASE VERIFICATION FAILED! $err");
           throw Exception(err.message);
         },
         codeSent: (String verificationId, forceResendingToken) {

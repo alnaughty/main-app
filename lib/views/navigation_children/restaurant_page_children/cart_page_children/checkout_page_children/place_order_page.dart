@@ -246,83 +246,83 @@ class PlaceOrderPageState extends ConsumerState<PlaceOrderPage>
     super.initState();
   }
 
-  Future<bool> preCheckoutSuccessful(
-    UserAddress selectedLocation,
-    UserModel currentUser,
-    List<RiderFirestore> f,
-  ) async {
-    final List<RiderOpinion> top3 = f.getTop3(
-      storePoint: data.cart.merchant.coordinates,
-    );
-    // print('from nearest : $top3');
-    // return false;
-    data.pricing.copyWith(
-      total:
-          ((data.pricing.total - nomnomPointsUsed) *
-                  (paymentMethod == 1 ? 1.032 : 1))
-              .ceilToDouble(),
-    );
-    final order = await _api.checkout(
-      landmark: selectedLocation.landmark,
-      merchantId: data.cart.merchant.id,
-      cartIds: data.cart.items.map((e) => e.cartID).toList(),
-      isPickup: delType.id == 2,
-      isPreorder: isPreorder,
-      deliveryDate: deliveryDate,
-      deliveryTime: deliveryTime,
-      hasUtensils: hasUtensils,
-      pricing: data.pricing,
-      points: nomnomPointsUsed.toDouble(),
-      riderPredictions: top3,
-      isForFriend: data.isForFriend,
-      storeLocation: data.cart.merchant.coordinates,
-      deliveryPoint: selectedLocation.coordinates,
-      address: selectedLocation,
-      note: data.note,
-      name: _name.text,
-      lastname: _lastname.text,
-      isFriendPay: false,
-      middlename: _mddleName.text,
-      mobileNumber: _phone.text,
-    );
-    if (order != null) {
-      final AreaSetting? settings = ref.watch(areaSettingsProvider);
-      // if (settings == null) return false;
-      if (settings != null) {
-        await _firestore.addNewOrder(
-          customStatus: -1,
-          cartItems: data.cart.items,
-          online: null,
-          paymentData: PaymentData(
-            isPaid: false,
-            paymentMethod: paymentMethod == 0
-                ? "Cash On Delivery"
-                : "Online Payment",
-          ),
-          // isPaid: onlineData != null,
-          // paymentMethod:
-          //     onlineData != null ? "Online Payment" : "Cash On Delivery",
-          settings: settings,
-          order.order,
-          data.etaMinute,
-          false,
-          currentUser.id,
-          refCode: order.order.reference,
-          merchant: data.cart.merchant,
-          items: data.cart.items
-              .map((e) => "${e.quantity}x ${e.menuName}")
-              .toList()
-              .join(','),
-          riderIds: top3.map((e) => e.riderId).toList(),
-          nomnomCoins: nomnomPointsUsed,
-        );
-      }
-      setState(() {
-        pendingPayment = order;
-      });
-    }
-    return order != null;
-  }
+  // Future<bool> preCheckoutSuccessful(
+  //   UserAddress selectedLocation,
+  //   UserModel currentUser,
+  //   List<RiderFirestore> f,
+  // ) async {
+  //   final List<RiderOpinion> top3 = f.getFromNearestToFarthest(
+  //     storePoint: data.cart.merchant.coordinates,
+  //   );
+  //   // print('from nearest : $top3');
+  //   // return false;
+  //   data.pricing.copyWith(
+  //     total:
+  //         ((data.pricing.total - nomnomPointsUsed) *
+  //                 (paymentMethod == 1 ? 1.032 : 1))
+  //             .ceilToDouble(),
+  //   );
+  //   final order = await _api.checkout(
+  //     landmark: selectedLocation.landmark,
+  //     merchantId: data.cart.merchant.id,
+  //     cartIds: data.cart.items.map((e) => e.cartID).toList(),
+  //     isPickup: delType.id == 2,
+  //     isPreorder: isPreorder,
+  //     deliveryDate: deliveryDate,
+  //     deliveryTime: deliveryTime,
+  //     hasUtensils: hasUtensils,
+  //     pricing: data.pricing,
+  //     points: nomnomPointsUsed.toDouble(),
+  //     riderPredictions: top3,
+  //     isForFriend: data.isForFriend,
+  //     storeLocation: data.cart.merchant.coordinates,
+  //     deliveryPoint: selectedLocation.coordinates,
+  //     address: selectedLocation,
+  //     note: data.note,
+  //     name: _name.text,
+  //     lastname: _lastname.text,
+  //     isFriendPay: false,
+  //     middlename: _mddleName.text,
+  //     mobileNumber: _phone.text,
+  //   );
+  //   if (order != null) {
+  //     final AreaSetting? settings = ref.watch(areaSettingsProvider);
+  //     // if (settings == null) return false;
+  //     if (settings != null) {
+  //       await _firestore.addNewOrder(
+  //         customStatus: -1,
+  //         cartItems: data.cart.items,
+  //         online: null,
+  //         paymentData: PaymentData(
+  //           isPaid: false,
+  //           paymentMethod: paymentMethod == 0
+  //               ? "Cash On Delivery"
+  //               : "Online Payment",
+  //         ),
+  //         // isPaid: onlineData != null,
+  //         // paymentMethod:
+  //         //     onlineData != null ? "Online Payment" : "Cash On Delivery",
+  //         settings: settings,
+  //         order.order,
+  //         data.etaMinute,
+  //         false,
+  //         currentUser.id,
+  //         refCode: order.order.reference,
+  //         merchant: data.cart.merchant,
+  //         items: data.cart.items
+  //             .map((e) => "${e.quantity}x ${e.menuName}")
+  //             .toList()
+  //             .join(','),
+  //         riderIds: top3.map((e) => e.riderId).toList(),
+  //         nomnomCoins: nomnomPointsUsed,
+  //       );
+  //     }
+  //     setState(() {
+  //       pendingPayment = order;
+  //     });
+  //   }
+  //   return order != null;
+  // }
 
   checkout(
     UserAddress selectedLocation,
@@ -330,7 +330,7 @@ class PlaceOrderPageState extends ConsumerState<PlaceOrderPage>
     List<RiderFirestore> f, {
     OnlinePaymentData? onlineData,
   }) async {
-    final List<RiderOpinion> top3 = f.getTop3(
+    final List<RiderOpinion> top3 = f.getFromNearestToFarthest(
       storePoint: data.cart.merchant.coordinates,
     );
     print('from nearest : $top3');
@@ -1507,41 +1507,51 @@ class PlaceOrderPageState extends ConsumerState<PlaceOrderPage>
                     ),
                   } else ...{
                     PlatformOnlinePaymentButton(
-                      hasCheckout: () async {
+                      isPayable: () async {
                         final bool isOpen = await checkIfStoreIsOpen();
                         if (!isOpen) return false;
-                        final List<int> activeRiderIds =
-                            (activeRiders.value ?? [])
-                                .map((e) => e.riderID)
-                                .toList();
-                        if ((activeRiders.value ?? []).isEmpty) {
+
+                        // if ((activeRiders.value ?? []).isEmpty) {
+                        // Fluttertoast.showToast(
+                        //   msg: "No active riders in your area",
+                        // );
+                        //   return false;
+                        // }
+                        final List<RiderFirestore> f = await _firestore
+                            .getRidersFromFirestore();
+                        final List<FireActiveSchedule> activeRiders =
+                            await _firestore.getActiveRiders(
+                              cityID: widget.data.cart.merchant.city.id,
+                            );
+                        if (activeRiders.isEmpty) {
                           Fluttertoast.showToast(
                             msg: "No active riders in your area",
                           );
                           return false;
                         }
-                        ref
-                            .read(cartLoadingProvider.notifier)
-                            .update((r) => true);
-                        final List<RiderFirestore> f = await _firestore
-                            .getRidersFromFirestore();
                         final List<RiderFirestore> activeRiderresult = f
                             .where(
-                              (rider) => activeRiderIds.contains(rider.riderId),
+                              (rider) => activeRiders
+                                  .map((e) => e.riderID)
+                                  .toList()
+                                  .contains(rider.riderId),
                             )
                             .toList();
-                        final bool result = await preCheckoutSuccessful(
-                          selectedLocation!,
-                          currentUser,
-                          activeRiderresult,
+                        bool ridersAvailable = await _api.checkRider(
+                          merchantID: widget.data.cart.merchant.id,
+                          riderIds: activeRiderresult
+                              .map((e) => e.riderId)
+                              .toList(),
                         );
-                        if (!result) {
-                          ref
-                              .read(cartLoadingProvider.notifier)
-                              .update((r) => false);
+                        if (!ridersAvailable) {
+                          Fluttertoast.showToast(
+                            msg: "Riders are loaded, Please try again later",
+                          );
                         }
-                        return result;
+                        print("RIDERS AVAILABLE : $ridersAvailable");
+                        return ridersAvailable;
                       },
+                      // hasCheckout: () async => true,
                       reshow: () async {
                         if (forReshow != null) {
                           await showPopup(forReshow!);
@@ -1553,17 +1563,32 @@ class PlaceOrderPageState extends ConsumerState<PlaceOrderPage>
                                   (paymentMethod == 1 ? 1.032 : 1))
                               .ceilToDouble(),
                       isValid: () => _kForm.currentState!.validate(),
+                      onFail: () async {
+                        await Fluttertoast.showToast(msg: "Payment failed");
+                      },
                       onSuccess: (txID, externalID) async {
-                        if (pendingPayment == null) return;
-                        await _firestore.updateOnlinePayment(
-                          refcode: pendingPayment!.order.reference,
-                          txID: txID,
-                          eID: externalID,
-                          additionalcharge:
-                              ((data.pricing.total - nomnomPointsUsed) * .032)
-                                  .ceilToDouble(),
+                        ref
+                            .read(cartLoadingProvider.notifier)
+                            .update((r) => true);
+                        final List<RiderFirestore> f = await _firestore
+                            .getRidersFromFirestore();
+                        final List<FireActiveSchedule> activeRiders =
+                            await _firestore.getActiveRiders(
+                              cityID: widget.data.cart.merchant.city.id,
+                            );
+                        final List<RiderFirestore> activeRiderresult = f
+                            .where(
+                              (rider) => activeRiders
+                                  .map((e) => e.riderID)
+                                  .toList()
+                                  .contains(rider.riderId),
+                            )
+                            .toList();
+                        await checkout(
+                          selectedLocation!,
+                          currentUser,
+                          activeRiderresult,
                         );
-                        await showPopup(pendingPayment!);
                         ref
                             .read(cartLoadingProvider.notifier)
                             .update((r) => false);

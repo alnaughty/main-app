@@ -33,7 +33,7 @@ class PromoModel {
   final int valueType;
   final String createdAt;
   final String updatedAt;
-  final List<dynamic>? items;
+  final List<int> items;
   final List<dynamic>? locations;
   final String devices;
   final int isNews;
@@ -79,7 +79,7 @@ class PromoModel {
     required this.valueType,
     required this.createdAt,
     required this.updatedAt,
-    this.items,
+    required this.items,
     this.locations,
     required this.devices,
     required this.isNews,
@@ -95,6 +95,13 @@ class PromoModel {
   });
 
   factory PromoModel.fromJson(Map<String, dynamic> json) {
+    final List itemVal = (json['items'] ?? []);
+
+    final List<int> items = itemVal
+        .where((e) => int.tryParse(e.toString()) != null)
+        .map((e) => int.parse(e.toString()))
+        .toList();
+    print("ITEMSL $items");
     return PromoModel(
       id: json['id'],
       merchantId: json['merchant_id'],
@@ -133,7 +140,7 @@ class PromoModel {
       valueType: json['value_type'],
       createdAt: json['created_at'],
       updatedAt: json['updated_at'],
-      items: json['items'],
+      items: items,
       locations: json['locations'],
       devices: json['devices'],
       isNews: json['is_news'],

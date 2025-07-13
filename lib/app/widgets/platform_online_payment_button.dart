@@ -19,15 +19,17 @@ class PlatformOnlinePaymentButton extends StatefulWidget {
     required this.onSuccess,
     required this.userID,
     required this.reshow,
-    required this.hasCheckout,
+    required this.isPayable,
     required this.total,
+    required this.onFail,
   });
   final int userID;
   final bool Function() isValid;
+  final VoidCallback onFail;
   final Function(String, String) onSuccess;
   final double total;
   final VoidCallback reshow;
-  final Future<bool> Function() hasCheckout;
+  final Future<bool> Function() isPayable;
 
   @override
   State<PlatformOnlinePaymentButton> createState() =>
@@ -70,13 +72,16 @@ class _PlatformOnlinePaymentButtonState
             ),
           ),
         );
+        return;
       }
+      widget.onFail();
     } catch (e) {
+      widget.onFail();
       return;
     }
   }
 
-  Future<void> getPaymentMethods() async {
+  Future<void> pay() async {
     await xenditCreateLink();
 
     // final AuthenticationResult res =
@@ -108,9 +113,9 @@ class _PlatformOnlinePaymentButtonState
         if (!r) {
           return;
         }
-        final bool checkoutPassed = await widget.hasCheckout();
+        final bool checkoutPassed = await widget.isPayable();
         if (!checkoutPassed) return;
-        await getPaymentMethods();
+        await pay();
         // final result = await payClient.showPaymentSelector(
         //   Platform.isAndroid
         //       ? PayProvider.google_pay

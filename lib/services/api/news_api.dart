@@ -19,7 +19,7 @@ class NewsApi with Network {
     try {
       //
       final response = await http.get(
-        "${endpoint}promo//public/ongoing?is_news=1".toUri,
+        "${endpoint}promo/public/ongoing?is_news=1".toUri,
         headers: headers,
       );
       if (response.statusCode == 200) {
@@ -37,7 +37,7 @@ class NewsApi with Network {
   Future<List<NewsModel>> search(int city) async {
     try {
       final response = await http.get(
-        "${endpoint}promo/ongoing?is_news=1&city=$city".toUri,
+        "${endpoint}promo/ongoing?is_news=1&map_city_id=$city".toUri,
         headers: headers,
       );
       if (response.statusCode == 200) {
@@ -48,6 +48,7 @@ class NewsApi with Network {
 
       return [];
     } catch (e, s) {
+      print("ERROR :$e $s");
       return [];
     }
   }

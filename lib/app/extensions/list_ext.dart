@@ -65,7 +65,7 @@ extension TAKER on List<RiderFirestore> {
     return degree * (pi / 180.0);
   }
 
-  List<RiderOpinion> getTop3({required GeoPoint storePoint}) {
+  List<RiderOpinion> getFromNearestToFarthest({required GeoPoint storePoint}) {
     // Calculate the distance for each rider and sort them
     var sortedRiders = map((rider) {
       var distance = _haversine(

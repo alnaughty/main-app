@@ -13,6 +13,7 @@ import 'package:nomnom/app/widgets/cart_button.dart';
 import 'package:nomnom/app/widgets/custom_carousel.dart';
 import 'package:nomnom/app/widgets/debounced_textfield.dart';
 import 'package:nomnom/models/firebase_coin.dart';
+import 'package:nomnom/models/news.dart';
 import 'package:nomnom/models/orders/firebase_delivery_model.dart';
 import 'package:nomnom/models/user/user_address.dart';
 import 'package:nomnom/models/user/user_model.dart';
@@ -188,7 +189,8 @@ class _NavigationPageState extends ConsumerState<NavigationPage>
     final currentCity = ref.watch(currentCityProvider);
     final Size size = MediaQuery.of(context).size;
     final List<UserAddress>? addresses = ref.watch(addressChoiceProvider);
-    final restaurants = ref.watch(navigationRestaurantFutureProvider(1));
+    final restaurantResult = ref.watch(navigationRestaurantFutureProvider(1));
+    final newsResult = ref.watch(newsFutureProvider);
     // final bool showAddress = ref.watch(addressVisibilityProvider);
     final appbarTag = 'navigation-appbar-$msEpoch';
     ref.watch(currentActiveRiders);
@@ -382,6 +384,7 @@ class _NavigationPageState extends ConsumerState<NavigationPage>
                   child: Column(
                     children: [
                       ///didi an news
+
                       ///
                       OrderStatusCard(),
 
@@ -445,12 +448,12 @@ class _NavigationPageState extends ConsumerState<NavigationPage>
                                         ],
                                       ),
                                       const Spacer(),
-                                      restaurants.when(
+                                      restaurantResult.when(
                                         skipLoadingOnRefresh: true,
                                         skipLoadingOnReload: true,
                                         data: (list) {
                                           return Text(
-                                            "${list.where((e) => e.currentSchedule.isOpen).length} Restaurants",
+                                            "${list.length} Restaurants",
                                             style: TextStyle(
                                               fontWeight: FontWeight.w600,
                                               color: Colors.white,

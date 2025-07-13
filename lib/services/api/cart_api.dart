@@ -71,6 +71,29 @@ class CartApi extends Network {
   //     return [];
   //   }
   // }
+  Future<bool> checkRider({
+    required int merchantID,
+    required List<int> riderIds,
+  }) async {
+    try {
+      final response = await http.post(
+        "${endpoint}quotation/check-available-riders".toUri,
+        body: {
+          "rider_ids": riderIds.join(','),
+          "merchant_id": merchantID.toString(),
+        },
+        headers: headers,
+      );
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final int count = data['available_riders_count'] ?? 0;
+        return count > 0;
+      }
+      return false;
+    } catch (e) {
+      return false;
+    }
+  }
 
   Future<bool> add({
     required int menuItemID,

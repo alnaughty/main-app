@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:nomnom/app/extensions/string_ext.dart';
 import 'package:nomnom/models/feedback/store_feedback.dart';
 import 'package:nomnom/models/merchant/categorized_menu.dart';
@@ -189,6 +190,28 @@ class StoreApi extends Network {
     }
   }
 
+  Future<bool> checkPromo({
+    required List<int> cartIds,
+    required String promoCode,
+  }) async {
+    try {
+      final response = await post(
+        "${endpoint}promo/check-code".toUri,
+        headers: headers,
+        body: {"cart_ids": cartIds.join(','), "promo_code": promoCode},
+      );
+      final data = jsonDecode(response.body);
+      if (data['error_key'] != null) {
+        Fluttertoast.showToast(
+          msg: data['error_key'].toString().capitalize().replaceAll("_", " "),
+        );
+      }
+      return response.statusCode == 200;
+    } catch (e) {
+      return false;
+    }
+  }
+
   Future<List<PromoModel>> getOngoingPromo({
     required List<int> ids,
     bool isPublic = false,
@@ -252,6 +275,7 @@ class StoreApi extends Network {
         //
         return MenuResult.fromJson(data);
       }
+      print(response.body);
 
       return MenuResult();
     } catch (e, s) {
@@ -275,8 +299,10 @@ class StoreApi extends Network {
         final List d = data['data'] as List;
         return d.map((e) => MenuItem.fromJson(e)).toList();
       }
+      print(response.body);
       return [];
     } catch (e) {
+      print("ERROR : $e");
       return [];
     }
   }
@@ -305,11 +331,26 @@ class StoreApi extends Network {
       final response = await get(url.toUri, headers: headers);
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        final List d = data['data'] as List;
+        print("DATA : $data");
+        final List d;
+        if (data is List) {
+          d = data;
+        } else if (data['data'] != null) {
+          if (data['data'] is List) {
+            d = data['data'] as List;
+          } else {
+            d = [];
+          }
+        } else {
+          d = [];
+        }
+        // final List
+        print("DECODED: $d");
         return d.map((e) => MenuItem.fromJson(e)).toList();
       }
       return [];
     } catch (e, s) {
+      print("ERROR : $e $s");
       return [];
     }
   }

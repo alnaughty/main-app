@@ -30,23 +30,27 @@ class _CustomCarouselState extends ConsumerState<CustomCarousel> {
           children: [
             FlutterCarousel(
               options: FlutterCarouselOptions(
-                  enlargeCenterPage: true,
-                  viewportFraction: .85,
-                  // height: 200,
-                  autoPlay: true,
-                  slideIndicator: CircularSlideIndicator(),
-                  enableInfiniteScroll: true,
-                  aspectRatio: 16 / 9,
-                  showIndicator: true,
-                  floatingIndicator: true),
+                enlargeCenterPage: true,
+                viewportFraction: .85,
+                // height: 200,
+                autoPlay: true,
+                slideIndicator: CircularSlideIndicator(),
+                enableInfiniteScroll: true,
+                aspectRatio: 2,
+                showIndicator: true,
+                floatingIndicator: true,
+              ),
               items: data
-                  .map((e) => ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: CachedNetworkImage(
-                          imageUrl: e.photoUrl,
-                          fit: BoxFit.cover,
-                        ),
-                      ))
+                  .map(
+                    (e) => ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: CachedNetworkImage(
+                        imageUrl: e.photoUrl,
+                        fit: BoxFit.cover,
+                        alignment: Alignment.centerLeft,
+                      ),
+                    ),
+                  )
                   .toList(),
             ),
             const Gap(15),

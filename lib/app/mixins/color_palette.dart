@@ -20,6 +20,7 @@ mixin class ColorPalette {
   static final Color sgrey = const Color(0xFFABABAB);
   static final Color sscaffoldColor = const Color(0xFFFFFFFF);
   final Color textField = const Color(0xFFE5E5E5);
+  static final Color sTextField = Color(0xFFE5E5E5);
   final Color red = const Color(0xFFFF0000);
   static final Color sred = const Color(0xFFFF0000);
   final Color green = const Color(0xFF26DE57);

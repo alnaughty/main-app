@@ -4,8 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
+import 'package:nomnom/app/extensions/num.dart';
 import 'package:nomnom/app/mixins/color_palette.dart';
+import 'package:nomnom/models/settings/area_settings.dart';
+import 'package:nomnom/models/settings/settings.dart';
 import 'package:nomnom/models/user/user_model.dart';
+import 'package:nomnom/providers/app_providers.dart';
 import 'package:nomnom/providers/current_user_provider.dart';
 import 'package:nomnom/providers/user_providers.dart';
 import 'package:nomnom/views/navigation_children/drawer_children/nomnom_coins_page.dart';
@@ -24,6 +28,7 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
     final Size size = MediaQuery.of(context).size;
     final UserModel? currentUser = ref.watch(currentUserProvider);
     final coinVal = ref.watch(clientPointProvider);
+    final AreaSetting? settings = ref.watch(areaSettingsProvider);
     return Scaffold(
       backgroundColor: Color(0xFFF8F8F8),
       body: Column(
@@ -135,13 +140,17 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
                               ),
                             ),
                           ),
-                        )
+                        ),
                       ],
                     ),
                     // ignore: equal_elements_in_set
                     const Gap(20),
+                    // if(settings != null)...{
+
+                    // },
+                    // ,
                     Text(
-                      "Refer your friends and have them signup and make an order to earn 50.00 Nom Nom coins!",
+                      "Refer your friends and have them signup and make an order to earn ${(settings?.setting.referralEarnedCoins ?? 0).toStringAsFixed(2)} Nom Nom coins!",
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Colors.black,
@@ -154,9 +163,11 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
                   GestureDetector(
                     onTap: () async {
                       await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => NomnomCoinsPage()));
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => NomnomCoinsPage(),
+                        ),
+                      );
                     },
                     child: Container(
                       decoration: BoxDecoration(
@@ -175,10 +186,7 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
                             ),
                           ),
                           const Gap(10),
-                          Divider(
-                            color: ColorPalette.sgrey,
-                            thickness: .5,
-                          ),
+                          Divider(color: ColorPalette.sgrey, thickness: .5),
                           const Gap(15),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -198,59 +206,57 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
                                 subtitle: "Referrals",
                               ),
                             ],
-                          )
+                          ),
                         ],
                       ),
                     ),
                   ),
                   const Gap(20),
                   SafeArea(
-                      top: false,
-                      child: TextButton(
-                        onPressed: () async {
-                          await launchUrlString(
-                              "https://www.nomnomdelivery.com/terms-conditions");
-                        },
-                        child: Text(
-                          "Terms & Condition",
-                          style: TextStyle(
-                            color: ColorPalette.orange,
-                            fontWeight: FontWeight.w500,
-                          ),
+                    top: false,
+                    child: TextButton(
+                      onPressed: () async {
+                        await launchUrlString(
+                          "https://www.nomnomdelivery.com/terms-conditions",
+                        );
+                      },
+                      child: Text(
+                        "Terms & Condition",
+                        style: TextStyle(
+                          color: ColorPalette.orange,
+                          fontWeight: FontWeight.w500,
                         ),
-                      ))
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
-          )
+          ),
         ],
       ),
     );
   }
 
-  Widget titler({
-    required String title,
-    required String subtitle,
-  }) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              color: Colors.black,
-            ),
-          ),
-          Text(
-            subtitle,
-            style: TextStyle(
-              fontSize: 12,
-              color: ColorPalette.sgrey,
-              fontWeight: FontWeight.w500,
-            ),
-          )
-        ],
-      );
+  Widget titler({required String title, required String subtitle}) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        title,
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+          color: Colors.black,
+        ),
+      ),
+      Text(
+        subtitle,
+        style: TextStyle(
+          fontSize: 12,
+          color: ColorPalette.sgrey,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+    ],
+  );
 }

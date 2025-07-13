@@ -59,11 +59,15 @@ final newsFutureProvider = FutureProvider<List<NewsModel>>((ref) async {
   if (u == null) {
     return await api.publicSearch();
   }
-  final currentCity = ref.read(currentCityProvider);
-  if (currentCity == null) {
+  final address = ref.read(currentLocationProvider);
+  // final currentCity = ref.read(currentCityProvider);
+  if (address == null) {
+    print("object");
     return [];
   }
-  final res = await api.search(currentCity.id);
+  print("CITT ID: ${address.cityID}");
+  final res = await api.search(address.cityID);
+  print("NEWS: ${res.length}");
   return res;
 });
 

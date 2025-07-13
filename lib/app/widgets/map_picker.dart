@@ -490,8 +490,8 @@ class _NomNomMapPickerState extends ConsumerState<NomNomMapPicker>
                                       zoom:
                                           widget.initLocation ==
                                               GeoPoint(13.4100, 122.5600)
-                                          ? 5
-                                          : 15,
+                                          ? 15
+                                          : 20,
                                     );
                                   });
 

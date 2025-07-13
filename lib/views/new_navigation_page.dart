@@ -190,6 +190,7 @@ class _NewNavigationPageState extends ConsumerState<NewNavigationPage>
     if (Platform.isAndroid) {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     }
+
     ref.watch(currentActiveRiders);
     return UpgradeAlert(
       upgrader: Upgrader(
