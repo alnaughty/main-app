@@ -73,40 +73,44 @@ class _NewNavigationPageState extends ConsumerState<NewNavigationPage>
       NomnomLocationPermission.instance;
   static final AppApi _appApi = AppApi();
   static final FirebaseFirestoreSupport _firebase = FirebaseFirestoreSupport();
-
+  bool hasFetchedLocation = false;
   Future<void> initFCMListener() async {
     await _fcm.initialize(
       (bool f) async {
         if (f) {
-          await _fcm.onMessageListen(
-            context,
-            onOrderReceived: () {
-              // ref.invalidate(futureActiveOrderProvider);
-              // ref.invalidate(futureHistoryOrderProvider);
-            },
-          );
+          await _fcm.onMessageListen(context, onOrderReceived: () {});
         }
       },
       onFcmTokenCreated: (String token) async {
         final currentUser = ref.read(currentUserProvider);
         if (currentUser == null) return;
-        _firebase.listenToCart(userID: currentUser.id).listen((cart) {
-          ref
-              .read(currentUserCartProvider.notifier)
-              .update(cart.where((e) => e.isVisible).toList());
-        });
-        final d = currentUser.addresses
-            .where((e) => e.id == currentUser.defaultAddress)
-            .firstOrNull;
-        ref
-            .read(addressChoiceProvider.notifier)
-            .update((r) => currentUser.addresses);
-        ref.read(currentLocationProvider.notifier).update((r) => d);
-        // final UserAddress? selectedLocation = ref.watch(currentLocationProvider);
         await _firebase.addFcmToken(currentUser.id, token);
-        // final tokens = await _firebase.getTokens(currentUser.id);
       },
     );
+  }
+
+  cartListen() {
+    final currentUser = ref.read(currentUserProvider);
+    if (currentUser == null) return;
+    _firebase.listenToCart(userID: currentUser.id).listen((cart) {
+      ref
+          .read(currentUserCartProvider.notifier)
+          .update(cart.where((e) => e.isVisible).toList());
+    });
+  }
+
+  initializeLocation() {
+    final currentUser = ref.read(currentUserProvider);
+    if (currentUser == null) return;
+    final d = currentUser.addresses
+        .where((e) => e.id == currentUser.defaultAddress)
+        .firstOrNull;
+    ref
+        .read(addressChoiceProvider.notifier)
+        .update((r) => currentUser.addresses);
+    ref.read(currentLocationProvider.notifier).update((r) => d);
+    hasFetchedLocation = true;
+    if (mounted) setState(() {});
   }
 
   late int currentIndex = widget.index;
@@ -149,6 +153,8 @@ class _NewNavigationPageState extends ConsumerState<NewNavigationPage>
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await Upgrader().initialize();
+      initializeLocation();
+      cartListen();
       await Future.value([initFCMListener()]);
       // initStream();
 
@@ -192,6 +198,11 @@ class _NewNavigationPageState extends ConsumerState<NewNavigationPage>
     }
 
     ref.watch(currentActiveRiders);
+    if (!hasFetchedLocation) {
+      return Scaffold(
+        body: Center(child: CircularProgressIndicator.adaptive()),
+      );
+    }
     return UpgradeAlert(
       upgrader: Upgrader(
         storeController: UpgraderStoreController(
@@ -278,8 +289,12 @@ class _NewNavigationPageState extends ConsumerState<NewNavigationPage>
             ),
           ),
           AnimatedPositioned(
-            width: selectedLocation == null ? size.width : 0,
-            height: selectedLocation == null ? size.height : 0,
+            width: hasFetchedLocation && selectedLocation == null
+                ? size.width
+                : 0,
+            height: hasFetchedLocation && selectedLocation == null
+                ? size.height
+                : 0,
             duration: 400.ms,
             child: Material(
               child: Container(

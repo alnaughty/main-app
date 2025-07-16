@@ -73,92 +73,6 @@ class _NavigationPageState extends ConsumerState<NavigationPage>
     });
   }
 
-  // Future<void> initialLocation() async {
-  //   final bool isGranted = await _locationPermission.locationIsGranted;
-
-  //   if (!isGranted) {
-  //     // final UserAddress? selectedLocation = ref.read(currentLocationProvider);
-  //     final List<UserAddress> addresses = ref.read(addressChoiceProvider) ?? [];
-  //     final UserModel? currentUser = ref.read(currentUserProvider);
-  //     if (addresses.isEmpty) {
-  //       ref.read(currentLocationProvider.notifier).update(
-  //             (state) => null,
-  //           );
-  //       ref.read(defaultAddressIdProvider.notifier).update((r) => null);
-  //     } else if (addresses.length == 1) {
-  //       ref.read(currentLocationProvider.notifier).update(
-  //             (state) => addresses.first,
-  //           );
-  //       ref
-  //           .read(defaultAddressIdProvider.notifier)
-  //           .update((r) => addresses.first.id);
-  //     } else {
-  //       ref.read(currentLocationProvider.notifier).update(
-  //             (state) => addresses.last,
-  //           );
-  //       ref
-  //           .read(defaultAddressIdProvider.notifier)
-  //           .update((r) => addresses.last.id);
-  //     }
-  //     return;
-  //   }
-  //
-  //   await _locationPermission.onGrantedCallback(
-  //     addressCallback: (v) async {
-  //       ref.read(currentLocationProvider.notifier).update(
-  //             (state) => v,
-  //           );
-  //       ref.read(defaultAddressIdProvider.notifier).update((r) => v.id);
-  //       _firebase.listenToActiveRiders(cityName: v.city).listen((ondata) {
-  //         ref
-  //             .read(currentActiveRidersStateProvider.notifier)
-  //             .update((r) => ondata);
-  //       });
-  //       final user = ref.read(currentUserProvider);
-  //       if (user == null) return;
-  //       ref.invalidate(currentActiveRiders);
-  //       await _appApi.areaSettings(city: v.city).then(
-  //         (v) {
-  //           ref.read(areaSettingsProvider.notifier).update((r) => v);
-  //         },
-  //       );
-  //     },
-  //   );
-  //   // await _locationPermission.onGrantedCallback(onCity: (v) {
-
-  //   // });
-  // }
-
-  // @override
-  // void didChangeAppLifecycleState(AppLifecycleState state) async {
-  //   if (state == AppLifecycleState.resumed) {
-  //     // App is returning to foreground
-  //     final UserAddress? myLocation = ref.watch(currentLocationProvider);
-  //     if (myLocation == null) {
-  //       await initialLocation();
-  //     }
-  //   } else if (state == AppLifecycleState.paused) {}
-  // }
-
-  // Future<void> initFCMListener() async {
-  //   await _fcm.initialize((
-  //     bool f,
-  //   ) async {
-  //     if (f) {
-  //       await _fcm.onMessageListen(context, onOrderReceived: () {
-  //
-  //         // ref.invalidate(futureActiveOrderProvider);
-  //         // ref.invalidate(futureHistoryOrderProvider);
-  //       });
-  //     }
-  //   }, onFcmTokenCreated: (String token) async {
-  //     final currentUser = ref.watch(currentUserProvider);
-  //     if (currentUser == null) return;
-  //     await _firebase.addFcmToken(currentUser.id, token);
-  //     final tokens = await _firebase.getTokens(currentUser.id);
-  //   });
-  // }
-
   @override
   void initState() {
     WidgetsBinding.instance.addObserver(this);
@@ -183,16 +97,12 @@ class _NavigationPageState extends ConsumerState<NavigationPage>
     if (Platform.isAndroid) {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     }
-    final msEpoch = DateTime.now().microsecondsSinceEpoch;
     // ref.watch(futureClientPointsProvider);
-    final UserAddress? myLocation = ref.watch(currentLocationProvider);
-    final currentCity = ref.watch(currentCityProvider);
     final Size size = MediaQuery.of(context).size;
     final List<UserAddress>? addresses = ref.watch(addressChoiceProvider);
+    final UserAddress? myLocation = ref.watch(currentLocationProvider);
     final restaurantResult = ref.watch(navigationRestaurantFutureProvider(1));
-    final newsResult = ref.watch(newsFutureProvider);
-    // final bool showAddress = ref.watch(addressVisibilityProvider);
-    final appbarTag = 'navigation-appbar-$msEpoch';
+    ref.watch(newsFutureProvider);
     ref.watch(currentActiveRiders);
     return PopScope(
       canPop: false,

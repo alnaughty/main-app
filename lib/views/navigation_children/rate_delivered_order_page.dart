@@ -318,63 +318,65 @@ class _RateDeliveredOrderPageState extends ConsumerState<RateDeliveredOrderPage>
                     elevation: 0,
                     height: 55,
                     color: orangePalette,
-                    onPressed: () async {
-                      ref
-                          .read(widget.loadingProvider.notifier)
-                          .update((s) => true);
-                      // final FireRating storeRating = FireRating(
-                      //   feedback: _merchantReview.text,
-                      //   rate: merchantRate,
-                      // );
-                      // final FireRating riderRating = FireRating(
-                      //   rate: riderRate,
-                      //   feedback: _riderReview.text,
-                      // );
-                      if (model.merchant.rate == null) {
-                        await _api.reviewStore(
-                          orderID: model.id,
-                          rate: merchantRate,
-                          feedback: _merchantReview.text,
-                        );
-                        // if (hasStoreRated) {
-                        //   // await _firestore.review(
-                        //   //     refcode: model.reference,
-                        //   //     key: "merchant",
-                        //   //     rate: FireRating(
-                        //   //         feedback: _merchantReview.text,
-                        //   //         rate: merchantRate));
-                        // }
-                      }
-                      if (model.rider != null) {
-                        if (model.rider?.rate == null) {
-                          await _api.reviewRider(
-                            riderID: model.rider!.id,
-                            orderID: model.id,
-                            rate: riderRate,
-                            feedback: _riderReview.text,
-                          );
-                          // if (hasRiderRated) {
-                          //   await _firestore.addRating(
-                          //       refcode: model.reference,
-                          //       key: "rider",
-                          //       rate: FireRating(
-                          //           feedback: _riderReview.text,
-                          //           rate: riderRate));
-                          // }
-                        }
-                      }
-                      await _firestore.addRating(
-                        ref: model.reference,
-                        riderRating: riderRate,
-                        riderComment: _riderReview.text,
-                        storeRating: merchantRate,
-                        storeComment: _merchantReview.text,
-                      );
-                      ref
-                          .read(widget.loadingProvider.notifier)
-                          .update((s) => false);
-                      Navigator.of(context).pop();
-                    },
+                    onPressed: model.status != 5
+                        ? null
+                        : () async {
+                            ref
+                                .read(widget.loadingProvider.notifier)
+                                .update((s) => true);
+                            // final FireRating storeRating = FireRating(
+                            //   feedback: _merchantReview.text,
+                            //   rate: merchantRate,
+                            // );
+                            // final FireRating riderRating = FireRating(
+                            //   rate: riderRate,
+                            //   feedback: _riderReview.text,
+                            // );
+                            if (model.merchant.rate == null) {
+                              await _api.reviewStore(
+                                orderID: model.id,
+                                rate: merchantRate,
+                                feedback: _merchantReview.text,
+                              );
+                              // if (hasStoreRated) {
+                              //   // await _firestore.review(
+                              //   //     refcode: model.reference,
+                              //   //     key: "merchant",
+                              //   //     rate: FireRating(
+                              //   //         feedback: _merchantReview.text,
+                              //   //         rate: merchantRate));
+                              // }
+                            }
+                            if (model.rider != null) {
+                              if (model.rider?.rate == null) {
+                                await _api.reviewRider(
+                                  riderID: model.rider!.id,
+                                  orderID: model.id,
+                                  rate: riderRate,
+                                  feedback: _riderReview.text,
+                                );
+                                // if (hasRiderRated) {
+                                //   await _firestore.addRating(
+                                //       refcode: model.reference,
+                                //       key: "rider",
+                                //       rate: FireRating(
+                                //           feedback: _riderReview.text,
+                                //           rate: riderRate));
+                                // }
+                              }
+                            }
+                            await _firestore.addRating(
+                              ref: model.reference,
+                              riderRating: riderRate,
+                              riderComment: _riderReview.text,
+                              storeRating: merchantRate,
+                              storeComment: _merchantReview.text,
+                            );
+                            ref
+                                .read(widget.loadingProvider.notifier)
+                                .update((s) => false);
+                            Navigator.of(context).pop();
+                          },
                     child: Center(
                       child: Text(
                         "Submit",

@@ -8,11 +8,12 @@ import 'package:nomnom/views/navigation_children/restaurant_page_children/cart_p
 import 'package:nomnom/views/navigation_children/restaurant_page_children/cart_page_children/checkout_page_children/order_summary_display.dart';
 
 class OrderCancelledPage extends ConsumerStatefulWidget {
-  const OrderCancelledPage(
-      {super.key,
-      required this.model,
-      required this.loadingProvider,
-      required this.onReorder});
+  const OrderCancelledPage({
+    super.key,
+    required this.model,
+    required this.loadingProvider,
+    required this.onReorder,
+  });
   final DeliveryModel model;
   final StateProvider<bool> loadingProvider;
   final Function()? onReorder;
@@ -34,7 +35,8 @@ class _OrderCancelledPageState extends ConsumerState<OrderCancelledPage>
                 NeoOrderStatusCard(model: widget.model),
                 const Gap(15),
                 OrderSummaryDisplay(
-                  onReorder: widget.model.status == 5 ||
+                  onReorder:
+                      widget.model.status == 5 ||
                           widget.model.status == 8 ||
                           widget.model.status == 6
                       ? widget.onReorder
@@ -57,30 +59,34 @@ class _OrderCancelledPageState extends ConsumerState<OrderCancelledPage>
               disabledColor: ColorPalette.sgrey,
               height: 55,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6)),
+                borderRadius: BorderRadius.circular(6),
+              ),
               color: ColorPalette.orange,
-              onPressed: widget.model.status == 7
+              onPressed: widget.model.status != 5
                   ? null
                   : () async {
-                      await Navigator.of(context).push(MaterialPageRoute(
+                      await Navigator.of(context).push(
+                        MaterialPageRoute(
                           builder: (context) => Scaffold(
-                                appBar: AppBar(
-                                  title: Text("Add review"),
-                                  titleTextStyle: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.black,
-                                    fontFamily: "Poppins",
-                                  ),
-                                  elevation: 0,
-                                  backgroundColor: Colors.transparent,
-                                ),
-                                body: RateDeliveredOrderPage(
-                                  onReorder: widget.onReorder,
-                                  model: widget.model,
-                                  loadingProvider: widget.loadingProvider,
-                                ),
-                              )));
+                            appBar: AppBar(
+                              title: Text("Add review"),
+                              titleTextStyle: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.black,
+                                fontFamily: "Poppins",
+                              ),
+                              elevation: 0,
+                              backgroundColor: Colors.transparent,
+                            ),
+                            body: RateDeliveredOrderPage(
+                              onReorder: widget.onReorder,
+                              model: widget.model,
+                              loadingProvider: widget.loadingProvider,
+                            ),
+                          ),
+                        ),
+                      );
                     },
               child: Center(
                 child: Text(
@@ -94,7 +100,7 @@ class _OrderCancelledPageState extends ConsumerState<OrderCancelledPage>
               ),
             ),
           ),
-        )
+        ),
       ],
     );
   }
