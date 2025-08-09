@@ -159,6 +159,7 @@ class CartItem {
       'is_available': isAvailable ? 1 : 0,
       'price': rawPrice,
       "option": options.map((e) => e.toJson()).toList(),
+      "special_instructions": instruction,
     };
   }
 

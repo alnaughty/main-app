@@ -1422,6 +1422,29 @@ class _TrackOrderPageState extends ConsumerState<TrackOrderPage>
                                               ),
                                       ),
                                     ),
+                                    // const Gap(10),
+                                    // Column(
+                                    //   crossAxisAlignment:
+                                    //       CrossAxisAlignment.start,
+                                    //   children: [
+                                    //     Text(
+                                    //       "Special Instruction",
+                                    //       style: TextStyle(
+                                    //         fontSize: 14,
+                                    //         fontWeight: FontWeight.w600,
+                                    //       ),
+                                    //     ),
+                                    //     Text(
+                                    //       model!.instruction.isEmpty
+                                    //           ? "No special instruction from you"
+                                    //           : model!.instruction,
+                                    //       style: TextStyle(
+                                    //         fontSize: 12,
+                                    //         fontWeight: FontWeight.w500,
+                                    //       ),
+                                    //     ),
+                                    //   ],
+                                    // ),
                                     Padding(
                                       padding: const EdgeInsets.all(20),
                                       child: OrderSummaryDisplay(
@@ -1505,6 +1528,7 @@ class _TrackOrderPageState extends ConsumerState<TrackOrderPage>
                                         ),
                                       ),
                                     },
+
                                     SafeArea(top: false, child: SizedBox()),
                                   ],
                                 ),

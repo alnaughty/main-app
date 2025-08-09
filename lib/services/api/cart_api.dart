@@ -209,9 +209,11 @@ class CartApi extends Network {
     required String middlename,
     required String mobileNumber,
     required bool isFriendPay,
+    required String paymentMethod,
   }) async {
     try {
       final Map<String, dynamic> body = {
+        "payment": paymentMethod,
         "cart_ids": cartIds.join(','),
         "is_friend_pay": "${isFriendPay ? 1 : 0}",
         "is_pick_up": "${isPickup ? 1 : 0}",

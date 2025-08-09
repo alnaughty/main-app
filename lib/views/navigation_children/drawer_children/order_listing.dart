@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
+import 'package:nomnom/app/extensions/date_ext.dart';
 import 'package:nomnom/app/mixins/color_palette.dart';
 import 'package:nomnom/models/cart/cart_item.dart';
 import 'package:nomnom/models/cart/menu_options/selected_option.dart';
@@ -53,9 +54,18 @@ class _OrderListingPageState extends ConsumerState<OrderListingPage>
     if (cu == null) return;
     orderStream = _firestore.listenToDeliveries(value: cu.id, key: "user_id");
     orderStreamSubscription = orderStream.listen((r) async {
-      final List<DeliveryModel> actives = r.where((e) => e.status < 5).toList();
+      final List<DeliveryModel> actives = r
+          .where(
+            (e) =>
+                e.status < 5 && e.timestamp.toDate().isSameDay(DateTime.now()),
+          )
+          .toList();
       final List<DeliveryModel> history = r
-          .where((e) => e.status >= 5)
+          .where(
+            (e) =>
+                e.status >= 5 ||
+                !e.timestamp.toDate().isSameDay(DateTime.now()),
+          )
           .toList();
       history.sort((a, b) {
         return b.deliveryDate.compareTo(a.deliveryDate);

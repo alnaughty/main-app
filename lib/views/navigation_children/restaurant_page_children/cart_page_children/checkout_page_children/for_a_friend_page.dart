@@ -193,6 +193,7 @@ class _PlaceOrderForFriendPageState
               .ceilToDouble(),
     );
     final order = await _api.checkout(
+      paymentMethod: paymentMethod == 0 ? "cash" : "noncash",
       merchantId: cData.cart.merchant.id,
       cartIds: cData.cart.items.map((e) => e.cartID).toList(),
       isPickup: delType.id == 2,

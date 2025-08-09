@@ -342,6 +342,7 @@ class PlaceOrderPageState extends ConsumerState<PlaceOrderPage>
               .ceilToDouble(),
     );
     final order = await _api.checkout(
+      paymentMethod: paymentMethod == 0 ? "cash" : "noncash",
       landmark: selectedLocation.landmark,
       merchantId: data.cart.merchant.id,
       cartIds: data.cart.items.map((e) => e.cartID).toList(),

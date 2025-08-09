@@ -35,7 +35,7 @@ class _CustomCarouselState extends ConsumerState<CustomCarousel> {
                 // height: 200,
                 autoPlay: true,
                 slideIndicator: CircularSlideIndicator(),
-                enableInfiniteScroll: true,
+                enableInfiniteScroll: data.length > 1,
                 aspectRatio: 2,
                 showIndicator: true,
                 floatingIndicator: true,

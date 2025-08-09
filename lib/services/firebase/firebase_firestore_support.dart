@@ -589,7 +589,6 @@ class FirebaseFirestoreSupport {
           "additional_charge": online.additionalCharge,
         },
       },
-
       "id": order.id,
       'reference': order.reference,
       "status": customStatus ?? order.status,
@@ -609,7 +608,7 @@ class FirebaseFirestoreSupport {
       "message_count": 0,
       "is_for_friend": order.isForFriend,
       "delivery_time": "${delTime.hour}:${delTime.minute}",
-      "delivery_date": order.deliveryDate.toString(),
+      "delivery_date": DateTime.now().toLocal().toIso8601String(),
       "total": order.total,
       "delivery_fee": order.deliveryFee,
       "merchant_id": order.merchantId,

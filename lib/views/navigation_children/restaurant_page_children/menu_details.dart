@@ -802,20 +802,20 @@ class _MenuDetailsState extends ConsumerState<MenuDetails> with ColorPalette {
                                                           color: Colors.white,
                                                         ),
                                                       ),
-                                                      if (widget
-                                                              .preorderDateTime !=
-                                                          null) ...{
-                                                        Text(
-                                                          "Preorder for ${DateFormat(widget.preorderDateTime!.isSameDay(DateTime.now()) ? 'hh:mm aa' : "EEE MMM dd").format(widget.preorderDateTime!)}",
-                                                          style: TextStyle(
-                                                            color: Colors.white
-                                                                .withOpacity(
-                                                                  .5,
-                                                                ),
-                                                            fontSize: 12,
-                                                          ),
-                                                        ),
-                                                      },
+                                                      // if (widget
+                                                      //         .preorderDateTime !=
+                                                      //     null) ...{
+                                                      //   Text(
+                                                      //     "Preorder for ${DateFormat(widget.preorderDateTime!.isSameDay(DateTime.now()) ? 'hh:mm aa' : "EEE MMM dd").format(widget.preorderDateTime!)}",
+                                                      //     style: TextStyle(
+                                                      //       color: Colors.white
+                                                      //           .withOpacity(
+                                                      //             .5,
+                                                      //           ),
+                                                      //       fontSize: 12,
+                                                      //     ),
+                                                      //   ),
+                                                      // },
                                                     ],
                                                   )
                                                 : Text(
